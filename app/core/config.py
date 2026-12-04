@@ -25,5 +25,18 @@ class Settings(BaseSettings):
     LOGIN_FAILURE_WINDOW: int = 15 * 60
     PASSWORD_HASH_CONCURRENCY: int = 4   # argon2 paralel per proses; tiap hash ±64 MiB RAM
 
+    # --- WhatsApp / GOWA (drDarsoBot_context.md §3, §11) ---
+    # Kosong = semua webhook ditolak 401 (fail closed), bukan diterima tanpa verifikasi.
+    WHATSAPP_WEBHOOK_SECRET: str = ""
+    GOWA_BASE_URL: str = "http://gowa:3000"
+    GOWA_BASIC_AUTH: str = ""            # user:pass
+    GOWA_TIMEOUT: float = 5.0
+    RATE_LIMIT_PER_MENIT: int = 10       # pesan masuk per nomor per menit; lebihnya diabaikan
+    BLOCKED_NUMBERS: str = ""            # dipisah koma, mis. 6281234567890,6289876543210
+
+    @property
+    def blocked_numbers(self) -> frozenset[str]:
+        return frozenset(n.strip().lstrip("+") for n in self.BLOCKED_NUMBERS.split(",") if n.strip())
+
 
 settings = Settings()

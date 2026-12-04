@@ -18,10 +18,19 @@
 - Test: `TEST_DATABASE_URL="mysql+asyncmy://drdarsobot:drdarsobot@127.0.0.1:33081/drdarsobot_test" uv run pytest`
 - Lint: `uv run ruff check .`
 - Dev server: `uv run uvicorn app.main:app --reload --port 8037` (port 8036 dipakai prototype)
+- Worker (addon jobs, wajib untuk balasan WA): `uv run python -m app.jobs.worker`
 
 ## Status
 - Kerangka 7 menu admin console = halaman placeholder (`app/<menu>/`), belum ada fitur.
-- Urutan berikutnya (konteks §9): 1) webhook GOWA (HMAC, dedup, multi-nomor) → 2) bot (LLM + 3 tool, mock SIMRS,
-  filter darurat) → 3) isi menu admin console.
+- Tahap 1 selesai (2026-12-05): `POST /api/webhook/gowa` (domain `app/webhook/`) → HMAC raw body, filter (event
+  selain `message`, `is_from_me`, grup/status/saluran, non-teks), nomor diblokir, rate limit per nomor (dihitung di DB),
+  dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
+  kirim via `app/integrations/gowa.py` dengan `X-Device-Id` = perangkat penerima. Balasan masih teks tetap
+  `BALASAN_SEMENTARA`. Path di bawah `/api/` agar 401 dijawab JSON (di luar `/api/`, 401 dialihkan ke `/login`).
+- `device_id` = `session_id` (slot GOWA) bila ada, selain itu JID perangkat. **Belum diverifikasi ke GOWA asli**:
+  pastikan nilai itu diterima sebagai `X-Device-Id`, dan `phone` berformat JID diterima `/send/message`.
+- Berikutnya (konteks §9): 2) bot (filter darurat, LLM + 3 tool, mock SIMRS, pesan cadangan) menggantikan
+  `BALASAN_SEMENTARA` di `app/webhook/tasks.py` → 3) isi menu admin console.
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
-- Di host dev sudah ada container GOWA `whatsapp` (port 3000) yang bisa dipakai untuk uji webhook.
+- Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
+  konfigurasinya tanpa izin user. GOWA untuk drDarsoBot belum ada di `docker-compose.yml`.

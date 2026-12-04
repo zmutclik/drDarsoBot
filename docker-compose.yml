@@ -23,6 +23,15 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
+  worker:
+    # Addon jobs: mengirim balasan WhatsApp (webhook.balas_pesan) + maintenance (cleanup auth tiap ±60 dtk)
+    build: .
+    command: ["python", "-m", "app.jobs.worker"]
+    env_file: .env
+    stop_grace_period: 40s          # WAJIB > WORKER_SHUTDOWN_GRACE (default 25)
+    restart: unless-stopped
+    logging: *default-logging
+
   nginx:
     image: nginx:1.27-alpine
     volumes:
