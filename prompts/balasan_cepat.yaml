@@ -1,0 +1,9 @@
+# Template balasan cepat operator di Live Chats (diedit langsung di file ini).
+- label: Salam pembuka
+  teks: Selamat datang di layanan informasi RSUD dr. Darsono. Saya petugas, ada yang bisa kami bantu, Bapak/Ibu?
+- label: Arahkan ke IGD
+  teks: Untuk kondisi darurat mohon segera datang ke IGD RSUD dr. Darsono yang buka 24 jam nggih.
+- label: Arahkan ke admisi
+  teks: Untuk pendaftaran rawat inap silakan menghubungi bagian admisi di gedung utama nggih, Bapak/Ibu.
+- label: Penutup
+  teks: Matur nuwun sampun menghubungi RSUD dr. Darsono. Semoga lekas sehat nggih.

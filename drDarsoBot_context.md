@@ -80,10 +80,10 @@ Balasan selalu dikirim lewat perangkat (nomor) yang menerima pesan. Data jadwal 
 | Gateway WhatsApp | GOWA | Multi-device, webhook HMAC |
 | LLM | API kompatibel OpenAI, default `gemini-2.5-flash` | Function calling, temperature 0.1–0.3 |
 | Knowledge Base | File Markdown (`kb/info_rs.md`) | Dibagi per heading `##`; **tanpa RAG/embedding** |
-| Database | SQLite | Users, percakapan, takeover, log (bagian 8) |
+| Database | MariaDB ≥ 10.6 (utf8mb4) | SQLAlchemy 2 async + `asyncmy`, migrasi Alembic. Users, sesi login, percakapan, takeover, log (bagian 8) |
 | Cache | Dict di memori + TTL | Hilang saat restart, tidak masalah |
 | Konfigurasi sistem | File `.env` | Tidak bisa diubah lewat web |
-| Admin console | FastAPI + Jinja2 (+ HTMX untuk Live Chats) | Halaman minimal |
+| Admin console | FastAPI + Jinja2 + HTMX 2 + Alpine.js (build CSP) | Halaman minimal; fondasi dari skill `fullstack-architecture` |
 | Deployment | Docker Compose (backend + GOWA) + Nginx HTTPS | GOWA hanya di jaringan internal Docker |
 
 ---
@@ -163,7 +163,7 @@ Tidak ada menu Pengaturan; semua konfigurasi di `.env`.
 
 ## 8. Struktur Data
 
-### Database (SQLite)
+### Database (MariaDB)
 
 | Tabel | Kolom Utama | Fungsi |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Tidak ada menu Pengaturan; semua konfigurasi di `.env`.
 
 `message_log` dan `activity_log` tidak bisa dihapus/diubah dari frontend; penghapusan hanya oleh job retensi otomatis sesuai `LOG_RETENSI_HARI` (0 = tidak pernah dihapus).
 
-Sesi login memakai cookie bertanda tangan (`SECRET_KEY`), tanpa tabel sesi.
+Sesi login disimpan di tabel `user_sessions` (cookie hanya berisi session ID acak; DB menyimpan hash SHA-256-nya), kegagalan login di `login_failures`. `SECRET_KEY` dipakai untuk token CSRF.
 
 ### File
 

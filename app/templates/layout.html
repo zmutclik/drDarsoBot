@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{# Layout admin console: menu horizontal di bar atas (drDarsoBot_context.md §7, wireframe/prototype). #}
+{% set menus = [
+  ("/dashboard", "Dashboard"), ("/live-chats", "Live Chats"), ("/prompt", "Prompt & Info RS"),
+  ("/coba-bot", "Coba Bot"), ("/perangkat", "Perangkat"), ("/log", "Log"), ("/pengguna", "Pengguna"),
+] %}
+{% block content %}
+<header class="px-top">
+  <a class="px-brand" href="/">drDarsoBot<small>Admin Console</small></a>
+  <nav>
+    {%- for path, label in menus %}
+    <a href="{{ path }}"{% if request.url.path.startswith(path) %} class="on" aria-current="page"{% endif %}>{{ label }}</a>
+    {%- endfor %}
+  </nav>
+  <span class="px-user">{{ user.username if user else "" }}</span>
+  <a href="/akun/password">Ganti Password</a>
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="linkbtn">Logout</button>
+  </form>
+</header>
+<div class="page">{% block page %}{% endblock %}</div>
+{% endblock %}

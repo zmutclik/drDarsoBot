@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Masuk — drDarsoBot{% endblock %}
+{% block body_class %}px-login-page{% endblock %}
+{% block content %}
+<form class="px-login" method="post" action="/login">
+  <div class="px-brand">drDarsoBot<small>Admin Console · RSUD dr. Darsono Pacitan</small></div>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="csrf_token" value="{{ login_csrf }}">
+  <label>Username<input name="username" autocomplete="username" required autofocus></label>
+  <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+  <button type="submit">Masuk</button>
+  <p class="px-note">Akun terkunci 15 menit setelah 5× salah password.</p>
+</form>
+{% endblock %}
