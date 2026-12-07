@@ -33,7 +33,7 @@ async def run(args: argparse.Namespace, password: str) -> None:
         async with db_factory() as db:
             if args.command == "create-user":
                 try:
-                    user = await auth_service.create_user(db, args.username, password, args.role)
+                    user = await auth_service.create_user(db, args.username, password, args.role, nama=args.nama)
                 except IntegrityError:
                     sys.exit(f"Username sudah dipakai: {args.username}")
                 print(f"User dibuat: id={user.id} username={user.username} role={user.role}")
@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> None:
     create = sub.add_parser("create-user")
     create.add_argument("username")
     create.add_argument("--role", default="user", choices=ROLES)   # salah ketik ditolak, bukan user tanpa hak
+    create.add_argument("--nama", default="", help="nama lengkap (tampil di menu Pengguna)")
     sub.add_parser("set-password").add_argument("username")
     args = parser.parse_args(argv)
 

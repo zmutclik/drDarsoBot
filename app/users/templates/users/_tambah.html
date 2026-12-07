@@ -1,0 +1,8 @@
+{%- from "users/_modal.html" import modal, field %}
+{%- call modal("/pengguna/tambah", "Tambah pengguna", salah) %}
+  {{ field("Nama lengkap", "nama", value=nilai.nama or "", placeholder="mis. Dewi Lestari", salah=salah, attrs="required maxlength=100 autofocus") }}
+  {{ field("Username", "username", value=nilai.username or "", placeholder="huruf kecil, tanpa spasi", salah=salah, attrs="required maxlength=30 autocomplete=off autocapitalize=none") }}
+  {{ field("Password", "password", type="password", placeholder="min. %d karakter" % min_password, salah=salah, attrs="required autocomplete=new-password") }}
+  {{ field("Ulangi password", "ulangi", type="password", salah=salah, attrs="required autocomplete=new-password") }}
+  <span class="small muted">Akun baru langsung bisa login dan mengakses semua menu.</span>
+{%- endcall %}

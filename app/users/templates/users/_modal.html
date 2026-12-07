@@ -1,0 +1,14 @@
+{#- Modal tanpa JS (CSP): checkbox tercentang = tampil; "✕"/Batal melepas centang (CSS .tg:checked ~ .modal-back) -#}
+{%- macro modal(aksi, judul, salah=none) -%}
+<input type="checkbox" id="modal-buka" class="tg" hidden checked>
+<div class="modal-back"><form class="modal" hx-post="{{ aksi }}" hx-target="#modal" hx-disabled-elt="find button[type=submit]">
+  <div class="modal-h"><b>{{ judul }}</b><label for="modal-buka" class="close" aria-label="Tutup">✕</label></div>
+  {{ caller() }}
+  <div class="row end"><label for="modal-buka" class="btn ghost">Batal</label><button type="submit" class="btn primary">Simpan</button></div>
+</form></div>
+{%- endmacro %}
+
+{%- macro field(label, name, type="text", value="", placeholder="", salah=none, attrs="") -%}
+<label class="fld">{{ label }}<input type="{{ type }}" class="inp{% if salah and salah.kolom == name %} bad{% endif %}" name="{{ name }}" value="{{ value }}" placeholder="{{ placeholder }}" {{ attrs }}>
+  {%- if salah and salah.kolom == name %}<span class="err-teks">{{ salah.pesan }}</span>{% endif %}</label>
+{%- endmacro %}

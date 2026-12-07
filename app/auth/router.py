@@ -47,6 +47,8 @@ async def login_submit(request: Request, db: DbSession):
         raw_sid = await auth_service.login(
             db, str(form.get("username", "")), str(form.get("password", "")), client_ip(request)
         )
+    except auth_service.AkunNonaktif:
+        return _login_page(request, "Akun ini dinonaktifkan. Hubungi admin.", status_code=403)
     except auth_service.TooManyAttempts:
         return _login_page(request, "Terlalu banyak percobaan. Coba lagi nanti.", status_code=429)
     if raw_sid is None:

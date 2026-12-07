@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CHAR, BigInteger, ForeignKey, Index, String, func
+from sqlalchemy import CHAR, BigInteger, ForeignKey, Index, String, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -16,6 +16,10 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(USERNAME_MAX_LENGTH), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(30), default="user")
+    # Menu Pengguna (drDarsoBot_context.md §7 menu 6): tidak ada hapus agar activity log tetap utuh
+    nama: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    aktif: Mapped[bool] = mapped_column(default=True, server_default=true())
+    login_terakhir: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

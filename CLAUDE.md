@@ -10,8 +10,8 @@
   `user_sessions`, bukan cookie bertanda tangan.
 - Template auth punya kolom `role` (`user`/`admin`), sedangkan rancangan menyebut tanpa role. Belum diputuskan:
   sementara semua akun dibuat `--role admin`.
-- Tabel `users` template belum punya kolom rancangan (`nama`, `aktif`, `login_terakhir`, ...). Tambahkan lewat
-  migrasi saat membangun menu Pengguna; lockout 15 menit/5× sudah ditangani `login_failures`.
+- Tabel `users` diberi kolom `nama`, `aktif`, `login_terakhir` (menu Pengguna). Akun dari web dibuat role `admin`
+  (`users/service.ROLE_BARU`). "Terkunci" = hitungan `login_failures` per (user, IP) ≥ batas; reset password membukanya.
 
 ## Perintah
 - Dev DB: `docker compose -f docker-compose.dev.yml up -d --wait` (127.0.0.1:33081, user/pass `drdarsobot`)
@@ -23,7 +23,7 @@
   `drdarsobot-gowa`, port 3001, network host, webhook → 127.0.0.1:8037; kredensial `GOWA_BASIC_AUTH` di `.env`)
 
 ## Status
-- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**, **Prompt & Info RS**, **Perangkat**, **Log**. Sisanya placeholder.
+- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**, **Prompt & Info RS**, **Perangkat**, **Log**, **Pengguna**. Sisanya (Dashboard) placeholder.
 - Tahap 1 selesai (2026-12-05): `POST /api/webhook/gowa` (domain `app/webhook/`) → HMAC raw body, filter (event
   selain `message`, `is_from_me`, grup/status/saluran, non-teks), nomor diblokir, rate limit per nomor (dihitung di DB),
   dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
@@ -57,7 +57,10 @@
 - Log selesai (2026-12-07, `app/logs/`): tab Log Pesan (filter tanggal lokal/perangkat/status/tool, termasuk
   "filter darurat" & "tanpa tool" via JSON_CONTAINS; 50 baris/halaman, offset) & Log Aktivitas; hanya baca. Login
   kini dicatat (`auth/service.login`, detail IP). Maintenance `hapus_log_lama` sesuai `LOG_RETENSI_HARI` (0 = simpan).
-- Berikutnya: Dashboard, Pengguna.
+- Pengguna selesai (2026-12-07, `app/users/`): tambah (modal tanpa JS: checkbox `.tg`), reset password (cabut sesi,
+  buka kunci; reset akun sendiri → /login), nonaktifkan/aktifkan (cabut sesi; login nonaktif → 403 hanya setelah
+  password benar; `get_current_user` juga menolak user nonaktif). Tanpa hapus. CLI `create-user --nama`.
+- Berikutnya: Dashboard.
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
   konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

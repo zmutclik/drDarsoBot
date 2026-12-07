@@ -348,6 +348,10 @@ body > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .ltabs a.on { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
 .page.full > .lg-app { flex: 1; min-height: 0; }
 .nowrap { white-space: nowrap; }
+.page.full > .pu-app { flex: 1; min-height: 0; }
+.pu-main > .small.muted { margin-top: 10px; }
+.inp.bad { border-color: var(--bad); }
+.err-teks { color: var(--bad); font-weight: 400; }
 .page.full { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .page-h { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0 0 16px; }
 .empty { color: var(--muted); }

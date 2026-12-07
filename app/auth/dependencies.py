@@ -42,7 +42,8 @@ async def get_current_user(request: Request) -> CurrentUser:
                 User.username,
                 (UserSession.last_seen_at < db_now_plus(-TOUCH_INTERVAL)).label("stale"),
             ).join(User, User.id == UserSession.user_id)
-            .where(UserSession.id == sid, UserSession.expires_at > func.now())
+            .where(UserSession.id == sid, UserSession.expires_at > func.now(),
+                   User.aktif.is_(True))                 # nonaktifkan juga menghapus session; ini jaring pengaman
         )).one_or_none()
         if row is None:
             raise HTTPException(status_code=401)

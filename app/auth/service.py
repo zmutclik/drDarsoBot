@@ -32,6 +32,11 @@ class InvalidPassword(ValueError):
     pass
 
 
+class AkunNonaktif(Exception):
+    """Password benar tetapi akun dinonaktifkan (menu Pengguna). Hanya dinaikkan setelah password terverifikasi,
+    sehingga tidak membocorkan status akun kepada yang tidak tahu password-nya."""
+
+
 def validate_password(password: str) -> None:
     """Kebijakan password di service, bukan di form/CLI: setiap jalur yang mengganti password ikut terjaga."""
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -78,12 +83,12 @@ async def verify_password(password_hash: str, password: str) -> bool:
         return False
 
 
-async def create_user(db: AsyncSession, username: str, password: str, role: str = "user") -> User:
+async def create_user(db: AsyncSession, username: str, password: str, role: str = "user", nama: str = "") -> User:
     validate_role(role)
     validate_password(password)
     password_hash = await hash_password(password)       # di luar transaksi
     async with db.begin():
-        user = User(username=username, password_hash=password_hash, role=role)
+        user = User(username=username, password_hash=password_hash, role=role, nama=nama[:100])
         db.add(user)
     return user
 
@@ -116,6 +121,8 @@ async def login(db: AsyncSession, username: str, password: str, ip: str) -> str 
     valid = await verify_password(user.password_hash if user else _DUMMY_HASH, password)
     if user is None or not valid:
         return None                                      # baris percobaan tetap ada = tercatat gagal
+    if not user.aktif:
+        raise AkunNonaktif
 
     async with db.begin():
         await db.execute(delete(LoginFailure).where(LoginFailure.ip == ip, LoginFailure.user_id == user.id))
@@ -124,6 +131,7 @@ async def login(db: AsyncSession, username: str, password: str, ip: str) -> str 
             id=hash_token(raw_sid), user_id=user.id, role=user.role,
             expires_at=db_now_plus(settings.SESSION_TTL),
         ))
+        await db.execute(update(User).where(User.id == user.id).values(login_terakhir=func.now()))
         catat(db, user.id, "login", f"dari {ip_asli}")
     return raw_sid
 

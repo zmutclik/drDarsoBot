@@ -1,7 +1,28 @@
 {% extends "layout.html" %}
 {% block title %}Pengguna — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
 {% block page %}
-<h1 class="page-h">Pengguna</h1>
-<div class="card empty">Belum dibangun. Kelola akun admin console: tambah, reset password, nonaktifkan.<br>
-Acuan desain: <code>wireframe/prototype/pengguna.html</code>.</div>
+<div class="pu-app"><div class="pu-body">
+<main class="pu-main">
+  <div class="toolbar"><b>{{ semua|length }} pengguna</b><span class="muted small">{{ jumlah_aktif }} aktif</span>
+    <button type="button" class="btn sm primary push" hx-get="/pengguna/tambah" hx-target="#modal">+ Tambah pengguna</button></div>
+  <table class="tbl"><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Login terakhir</th><th></th></tr></thead><tbody>
+  {%- for b in semua %}
+    <tr{% if not b.aktif %} class="dim"{% endif %}>
+      <td><b>{{ b.nama or "—" }}</b>{% if b.id == user.id %} <span class="muted small">(Anda)</span>{% endif %}</td>
+      <td class="mono">{{ b.username }}</td>
+      <td>{% if b.status == "aktif" %}<span class="st ok">Aktif</span>{% elif b.status == "baru" %}<span class="st new">Baru</span>{% elif b.status == "terkunci" %}<span class="st warn" title="Terlalu banyak gagal login; terbuka otomatis setelah beberapa menit atau dengan Reset password">Terkunci</span>{% else %}<span class="st off">Nonaktif</span>{% endif %}</td>
+      <td class="small">{{ b.login_terakhir|localtime("%d/%m/%Y %H:%M") if b.login_terakhir else "Belum pernah" }}</td>
+      <td class="act">
+        {%- if b.aktif %}<button type="button" class="btn sm ghost" hx-get="/pengguna/{{ b.id }}/reset" hx-target="#modal">Reset password</button>{% endif %}
+        {%- if b.id != user.id %}
+        <button type="button" class="btn sm ghost" hx-post="/pengguna/{{ b.id }}/aktif" hx-vals='{"aktif": "{{ "false" if b.aktif else "true" }}"}'
+          {% if b.aktif %}hx-confirm="Nonaktifkan {{ b.nama or b.username }}? Ia langsung keluar dan tidak bisa login sampai diaktifkan lagi."{% endif %}>{{ "Nonaktifkan" if b.aktif else "Aktifkan" }}</button>
+        {%- endif %}</td></tr>
+  {%- endfor %}
+  </tbody></table>
+  <p class="small muted">Pengguna tidak dapat dihapus agar Log Aktivitas tetap utuh; nonaktifkan bila sudah tidak bertugas.</p>
+  <div id="modal"></div>
+</main>
+</div></div>
 {% endblock %}

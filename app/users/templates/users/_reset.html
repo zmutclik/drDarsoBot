@@ -1,0 +1,6 @@
+{%- from "users/_modal.html" import modal, field %}
+{%- call modal("/pengguna/%d/reset" % target.id, "Reset password — " ~ (target.nama or target.username), salah) %}
+  <span class="small muted">Username <code>{{ target.username }}</code>. Semua sesi login pengguna ini dicabut dan kunci login dibuka.{% if sendiri %} <b>Anda akan diminta login ulang.</b>{% endif %}</span>
+  {{ field("Password baru", "password", type="password", placeholder="min. %d karakter" % min_password, salah=salah, attrs="required autofocus autocomplete=new-password") }}
+  {{ field("Ulangi password", "ulangi", type="password", salah=salah, attrs="required autocomplete=new-password") }}
+{%- endcall %}
