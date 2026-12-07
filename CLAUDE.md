@@ -15,6 +15,7 @@
 
 ## Perintah
 - Dev DB: `docker compose -f docker-compose.dev.yml up -d --wait` (127.0.0.1:33081, user/pass `drdarsobot`)
+- Bank kasus uji bot (LLM asli): `uv run python -m app.bot.uji --ulang 3`
 - Test: `TEST_DATABASE_URL="mysql+asyncmy://drdarsobot:drdarsobot@127.0.0.1:33081/drdarsobot_test" uv run pytest`
 - Lint: `uv run ruff check .`
 - Dev server: `uv run uvicorn app.main:app --reload --port 8037` (port 8036 dipakai prototype)
@@ -65,7 +66,12 @@
 - Dashboard selesai (2026-12-07, `app/dashboard/`): dihitung dari tabel yang ada (simulasi tidak dihitung), batas hari
   = `DISPLAY_TIMEZONE`; "Hari ini" dibandingkan dengan hari yang sama minggu lalu s/d jam yang sama. Grafik = SVG
   (CSP melarang `style` inline). Indeks baru `ix_percakapan_waktu`. Polling htmx tiap 30 dtk (`hx-select`).
-- Berikutnya: tahap 4 (pengujian) & tahap 5 (deployment).
+- Tahap 4 berjalan. Bank kasus uji (2026-12-07): `tests/kasus_uji.yaml` (40 kasus: jadwal, kamar, info, multi,
+  lanjutan, sapaan, guardrail, darurat, api_gagal) + skrip `uv run python -m app.bot.uji [--ulang N] [--id ..]`
+  (`app/bot/uji.py`): LLM asli + SIMRS mock; metrik P/R/F1 per tool + "tanpa tool", confusion matrix, argumen,
+  anti-halusinasi & guardrail (`app/bot/cek.py`). Laporan `hasil_uji/*.md|json` (di-.gitignore).
+  Hasil awal (3 ulangan): lulus 116/120, micro F1 0,975; kegagalan nyata: "matur nuwun" memicu `get_info_rs`.
+- Berikutnya: skenario black box & UAT (tahap 4), lalu tahap 5 (deployment).
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
   konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

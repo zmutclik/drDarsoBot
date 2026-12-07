@@ -29,7 +29,7 @@ def _proses(log) -> dict:
     elif log.tools:
         pemeriksaan, judul = cek.cek_data(log.jawaban, langkah), "Cek data"
     else:
-        pemeriksaan, judul = cek.cek_guardrail(log.jawaban), "Cek guardrail"
+        pemeriksaan, judul = cek.cek_guardrail(log.jawaban, log.pesan), "Cek guardrail"
     return {"log": log, "langkah": langkah, "pemeriksaan": pemeriksaan, "judul_cek": judul,
             "json": json.dumps({"pesan": log.pesan, "jawaban": log.jawaban, "tools": log.tools,
                                 "status": log.status, "tokens": log.tokens, "latency_ms": log.latency_ms,
