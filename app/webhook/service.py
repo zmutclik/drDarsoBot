@@ -14,11 +14,6 @@ from app.webhook.schemas import PesanMasuk, PesanPayload, WebhookEnvelope
 
 log = logging.getLogger(__name__)
 
-# Tahap 1: belum ada LLM. Diganti alur bot (filter darurat → LLM + tool) di Tahap 2.
-BALASAN_SEMENTARA = (
-    "Matur nuwun, pesan Bapak/Ibu sudah kami terima. Layanan informasi otomatis RSUD dr. Darsono "
-    "sedang kami siapkan nggih."
-)
 TASK_BALAS = "webhook.balas_pesan"
 CHAT_BUKAN_PRIBADI = ("@g.us", "@broadcast", "@newsletter")   # grup, status, saluran: tidak dilayani
 

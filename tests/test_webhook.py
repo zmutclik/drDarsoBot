@@ -12,7 +12,9 @@ from app.core.database import async_session_factory
 from app.integrations.gowa import GowaError
 from app.jobs.models import Job
 from app.webhook.models import Percakapan
-from app.webhook.service import BALASAN_SEMENTARA, TASK_BALAS
+from app.bot.models import MessageLog
+from app.bot.service import Jawaban, hash_nomor, pesan_cadangan
+from app.webhook.service import TASK_BALAS
 from app.webhook.tasks import balas_pesan
 
 SECRET = "rahasia-webhook-test"
@@ -27,6 +29,7 @@ def webhook_settings(monkeypatch):
     monkeypatch.setattr(settings, "GOWA_BASIC_AUTH", "bot:pw")
     monkeypatch.setattr(settings, "RATE_LIMIT_PER_MENIT", 10)
     monkeypatch.setattr(settings, "BLOCKED_NUMBERS", "")
+    monkeypatch.setattr(settings, "LLM_API_KEY", "")         # alur LLM diuji di test_bot.py; di sini → cadangan
 
 
 def pesan(msg_id="3EB0AAA1", body="Jadwal poli anak?", dari="6285712342231@s.whatsapp.net", **extra) -> dict:
@@ -156,10 +159,12 @@ async def test_rate_limit_per_nomor(client, monkeypatch):
 
 # ---------- Job balasan ----------
 
-def gowa_mock(status=200, calls=None):
+def gowa_mock(status=200, calls=None, status_mengetik=200):
     def handler(request: httpx.Request) -> httpx.Response:
         if calls is not None:
             calls.append(request)
+        if request.url.path == "/send/chat-presence":
+            return httpx.Response(status_mengetik, json={"code": "SUCCESS"})
         return httpx.Response(status, json={"code": "SUCCESS", "message": "Success",
                                             "results": {"message_id": "3EBOUT1", "status": "sent"}})
     return httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -173,22 +178,61 @@ async def test_balasan_dikirim_lewat_perangkat_penerima_dan_dicatat(client):
         await balas_pesan({"db": async_session_factory, "http": http}, percakapan_id=masuk.id)
         await balas_pesan({"db": async_session_factory, "http": http}, percakapan_id=masuk.id)  # retry
 
-    assert len(calls) == 1                                     # idempotent: tidak dikirim ulang
-    req = calls[0]
+    # Indikator mengetik dulu, lalu pesan; retry tidak mengirim ulang (idempotent)
+    assert [c.url.path for c in calls] == ["/send/chat-presence", "/send/message"]
+    assert json.loads(calls[0].content) == {"phone": "6285712342231@s.whatsapp.net", "action": "start"}
+    assert calls[0].headers["X-Device-Id"] == "info"
+    req = calls[1]
     assert str(req.url) == "http://gowa.test/send/message"
     assert req.headers["X-Device-Id"] == "info"
     assert req.headers["Authorization"] == "Basic " + base64.b64encode(b"bot:pw").decode()
-    assert json.loads(req.content) == {"phone": "6285712342231@s.whatsapp.net", "message": BALASAN_SEMENTARA}
+    assert json.loads(req.content) == {"phone": "6285712342231@s.whatsapp.net", "message": pesan_cadangan()}
 
     _, keluar = await semua_percakapan()
     assert (keluar.arah, keluar.pengirim, keluar.balasan_untuk_id, keluar.wa_message_id, keluar.device_id) == (
         "keluar", "bot", masuk.id, "3EBOUT1", "info")
+    async with async_session_factory() as db:
+        [log] = list(await db.scalars(select(MessageLog)))
+    assert (log.percakapan_id, log.device_id, log.status, log.sumber_error, log.pesan) == (
+        keluar.id, "info", "error", "llm", masuk.pesan)
+    assert log.nomor_wa_hash == hash_nomor("6285712342231") and "6285712342231" not in log.nomor_wa_hash
 
 
 async def test_gowa_gagal_job_error_tanpa_catatan_keluar(client):
     await kirim(client, pesan())
     [masuk] = await semua_percakapan()
-    async with gowa_mock(status=500) as http:
+    calls: list[httpx.Request] = []
+    async with gowa_mock(status=500, calls=calls) as http:
         with pytest.raises(GowaError):                         # worker yang me-retry dengan backoff
             await balas_pesan({"db": async_session_factory, "http": http}, percakapan_id=masuk.id)
     assert len(await semua_percakapan()) == 1
+    # Gagal kirim: indikator mengetik dihentikan (pesan yang terkirim menghapusnya sendiri, ini tidak)
+    assert json.loads(calls[-1].content)["action"] == "stop"
+
+
+async def test_indikator_mengetik_gagal_tidak_menghalangi_balasan(client):
+    await kirim(client, pesan())
+    [masuk] = await semua_percakapan()
+    async with gowa_mock(status_mengetik=500) as http:
+        await balas_pesan({"db": async_session_factory, "http": http}, percakapan_id=masuk.id)
+    assert len(await semua_percakapan()) == 2
+
+
+async def test_indikator_mengetik_diperbarui_selama_menunggu_llm(client, monkeypatch):
+    import asyncio
+
+    from app.webhook import tasks
+
+    async def jawab_lambat(http, pesan, riwayat):
+        await asyncio.sleep(0.05)
+        return Jawaban(teks="ok")
+
+    monkeypatch.setattr(tasks, "INTERVAL_MENGETIK", 0.01)
+    monkeypatch.setattr(tasks.bot, "jawab", jawab_lambat)
+    await kirim(client, pesan())
+    [masuk] = await semua_percakapan()
+    calls: list[httpx.Request] = []
+    async with gowa_mock(calls=calls) as http:
+        await balas_pesan({"db": async_session_factory, "http": http}, percakapan_id=masuk.id)
+    jalur = [c.url.path for c in calls]
+    assert jalur[-1] == "/send/message" and jalur.count("/send/chat-presence") >= 3

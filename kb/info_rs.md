@@ -1,4 +1,5 @@
-<!-- DATA DUMMY: wajib diganti data resmi RSUD. Setiap heading ## = satu topik get_info_rs. -->
+<!-- DATA DUMMY: wajib diganti data resmi RSUD. Setiap heading ## = satu topik get_info_rs.
+     {HOTLINE_IGD} diganti nilai HOTLINE_IGD dari .env. -->
 
 ## Profil
 
@@ -10,7 +11,7 @@ Pendaftaran rawat jalan: Senin–Kamis 07.00–12.00, Jumat 07.00–10.00, Sabtu
 
 ## IGD
 
-Instalasi Gawat Darurat melayani 24 jam. Hotline IGD: lihat `HOTLINE_IGD`.
+Instalasi Gawat Darurat melayani 24 jam. Hotline IGD: {HOTLINE_IGD}.
 
 ## BPJS
 

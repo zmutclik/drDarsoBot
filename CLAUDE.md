@@ -27,13 +27,18 @@
 - Tahap 1 selesai (2026-12-05): `POST /api/webhook/gowa` (domain `app/webhook/`) → HMAC raw body, filter (event
   selain `message`, `is_from_me`, grup/status/saluran, non-teks), nomor diblokir, rate limit per nomor (dihitung di DB),
   dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
-  kirim via `app/integrations/gowa.py` dengan `X-Device-Id` = perangkat penerima. Balasan masih teks tetap
-  `BALASAN_SEMENTARA`. Path di bawah `/api/` agar 401 dijawab JSON (di luar `/api/`, 401 dialihkan ke `/login`).
+  kirim via `app/integrations/gowa.py` dengan `X-Device-Id` = perangkat penerima. Path di bawah `/api/` agar 401 dijawab JSON (di luar `/api/`, 401 dialihkan ke `/login`).
 - `device_id` = `session_id` (slot GOWA) bila ada, selain itu JID perangkat. **Terverifikasi ke GOWA asli
   (2026-12-07, GOWA dashboard v1.12.0)**: webhook HMAC lolos, `X-Device-Id` = ID perangkat (mis. `Dek Gagak`) dan
   `phone` berformat JID diterima `/send/message` (HTTP 200, balasan sampai di WA).
-- Berikutnya (konteks §9): 2) bot (filter darurat, LLM + 3 tool, mock SIMRS, pesan cadangan) menggantikan
-  `BALASAN_SEMENTARA` di `app/webhook/tasks.py` → 3) isi menu admin console.
+- Tahap 2 selesai (2026-12-07): domain `app/bot/` (tanpa router). `service.jawab()` = filter darurat (kata kunci,
+  tanpa LLM) → LLM (`app/integrations/llm.py`, OpenAI-compatible via httpx, maks. 3 panggilan, panggilan terakhir
+  tanpa tools) + 3 tool (`tools.py`) → format WhatsApp; LLM gagal / `LLM_API_KEY` kosong → `pesan_cadangan()`.
+  Tidak menyentuh DB, dipakai juga oleh Coba Bot nanti. SIMRS mock/live + cache memori per proses (`bot/simrs.py`;
+  SIMRS gagal → cache basi = status `cache`, tanpa cache = status `error`/`simrs`). `prompts/system.md` & `kb/info_rs.md`
+  dibaca ulang bila mtime berubah. Tabel `message_log` (nomor = HMAC `SECRET_KEY`, `percakapan_id` = baris balasan).
+  Takeover belum dicek di `webhook/tasks.py` (TODO tahap 3).
+- Berikutnya (konteks §9): 3) isi menu admin console (takeover + `perhatian`, Coba Bot memakai `bot.service.jawab`).
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
   konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

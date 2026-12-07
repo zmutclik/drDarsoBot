@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -33,6 +35,29 @@ class Settings(BaseSettings):
     GOWA_TIMEOUT: float = 5.0
     RATE_LIMIT_PER_MENIT: int = 10       # pesan masuk per nomor per menit; lebihnya diabaikan
     BLOCKED_NUMBERS: str = ""            # dipisah koma, mis. 6281234567890,6289876543210
+
+    # --- Bot (drDarsoBot_context.md §5, §6, §12) ---
+    LLM_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai/"   # API kompatibel OpenAI
+    LLM_API_KEY: str = ""                # kosong = setiap pertanyaan dijawab pesan cadangan
+    LLM_MODEL: str = "gemini-2.5-flash"
+    LLM_TEMPERATURE: float = 0.2
+    LLM_TIMEOUT: float = 20.0            # per panggilan LLM
+    RIWAYAT_N_PESAN: int = 10            # pesan sebelumnya (nomor & perangkat yang sama) yang ikut dikirim ke LLM
+    SIMRS_MODE: Literal["mock", "live"] = "mock"
+    SIMRS_BASE_URL: str = ""
+    SIMRS_API_KEY: str = ""
+    SIMRS_TIMEOUT: float = 5.0
+    CACHE_JADWAL_DETIK: int = 300
+    CACHE_KAMAR_DETIK: int = 120
+    HOTLINE_IGD: str = ""                # dicantumkan di template darurat & pesan cadangan
+    LOKASI_IGD: str = ""                 # mis. "Gedung depan, pintu timur"; opsional
+    KATA_KUNCI_DARURAT: str = "sesak nafas,nyeri dada hebat,pendarahan,penurunan kesadaran,luka bakar parah"
+    SYSTEM_PROMPT_PATH: str = "prompts/system.md"
+    KB_PATH: str = "kb/info_rs.md"
+
+    @property
+    def kata_kunci_darurat(self) -> list[str]:
+        return [k.strip() for k in self.KATA_KUNCI_DARURAT.split(",") if k.strip()]
 
     @property
     def blocked_numbers(self) -> frozenset[str]:
