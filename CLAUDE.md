@@ -19,6 +19,8 @@
 - Lint: `uv run ruff check .`
 - Dev server: `uv run uvicorn app.main:app --reload --port 8037` (port 8036 dipakai prototype)
 - Worker (addon jobs, wajib untuk balasan WA): `uv run python -m app.jobs.worker`
+- GOWA dev khusus drDarsoBot: `docker compose -f docker-compose.dev.yml --profile gowa up -d` (container
+  `drdarsobot-gowa`, port 3001, network host, webhook → 127.0.0.1:8037; kredensial `GOWA_BASIC_AUTH` di `.env`)
 
 ## Status
 - Kerangka 7 menu admin console = halaman placeholder (`app/<menu>/`), belum ada fitur.
@@ -27,10 +29,11 @@
   dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
   kirim via `app/integrations/gowa.py` dengan `X-Device-Id` = perangkat penerima. Balasan masih teks tetap
   `BALASAN_SEMENTARA`. Path di bawah `/api/` agar 401 dijawab JSON (di luar `/api/`, 401 dialihkan ke `/login`).
-- `device_id` = `session_id` (slot GOWA) bila ada, selain itu JID perangkat. **Belum diverifikasi ke GOWA asli**:
-  pastikan nilai itu diterima sebagai `X-Device-Id`, dan `phone` berformat JID diterima `/send/message`.
+- `device_id` = `session_id` (slot GOWA) bila ada, selain itu JID perangkat. **Terverifikasi ke GOWA asli
+  (2026-12-07, GOWA dashboard v1.12.0)**: webhook HMAC lolos, `X-Device-Id` = ID perangkat (mis. `Dek Gagak`) dan
+  `phone` berformat JID diterima `/send/message` (HTTP 200, balasan sampai di WA).
 - Berikutnya (konteks §9): 2) bot (filter darurat, LLM + 3 tool, mock SIMRS, pesan cadangan) menggantikan
   `BALASAN_SEMENTARA` di `app/webhook/tasks.py` → 3) isi menu admin console.
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
-  konfigurasinya tanpa izin user. GOWA untuk drDarsoBot belum ada di `docker-compose.yml`.
+  konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

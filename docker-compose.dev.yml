@@ -22,5 +22,29 @@ services:
       retries: 20
     restart: unless-stopped
 
+  # GOWA khusus drDarsoBot untuk uji coba WhatsApp asli (terpisah dari container `whatsapp` milik klien lain).
+  #   docker compose -f docker-compose.dev.yml --profile gowa up -d
+  # UI scan QR: http://127.0.0.1:3001 (basic auth = GOWA_BASIC_AUTH). Network host agar webhook bisa
+  # mencapai dev server di 127.0.0.1:8037. Nilai ${...} dibaca compose dari .env.
+  gowa:
+    image: aldinokemal2104/go-whatsapp-web-multidevice
+    container_name: drdarsobot-gowa
+    profiles: ["gowa"]
+    network_mode: host
+    command:
+      - rest
+      - --port=3001
+      - --os=drDarsoBot
+      - --webhook=http://127.0.0.1:8037/api/webhook/gowa
+      - --webhook-events=message
+    environment:
+      APP_BASIC_AUTH: ${GOWA_BASIC_AUTH}
+      WHATSAPP_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET}
+      TZ: Asia/Jakarta
+    volumes:
+      - drdarsobot-gowa:/app/storages
+    restart: unless-stopped
+
 volumes:
   drdarsobot-db:
+  drdarsobot-gowa:
