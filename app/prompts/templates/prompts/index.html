@@ -1,7 +1,23 @@
 {% extends "layout.html" %}
-{% block title %}Prompt &amp; Info RS — drDarsoBot{% endblock %}
+{% block title %}Prompt & Info RS — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
+{% block scripts %}<script defer src="{{ static_url('js/prompt.js') }}"></script>{% endblock %}
 {% block page %}
-<h1 class="page-h">Prompt &amp; Info RS</h1>
-<div class="card empty">Belum dibangun. Editor prompts/system.md dan kb/info_rs.md, cadangan .bak & pulihkan.<br>
-Acuan desain: <code>wireframe/prototype/prompt.html</code>.</div>
+<div class="pr-app"><div class="pr-body">
+  <input type="radio" name="tab" id="tab-system" class="ft ft-a" hidden checked>
+  <input type="radio" name="tab" id="tab-info_rs" class="ft ft-b" hidden>
+  <section class="pane main">
+    <div class="ftabs">
+      {%- for k in semua %}
+      <label for="tab-{{ k.jenis.kunci }}" class="{{ 'la' if loop.first else 'lb' }}">{{ k.jenis.judul }} <span class="fname">{{ k.path }}</span></label>
+      {%- endfor %}
+      <span class="push muted small ftabs-ket">Berlaku untuk pesan berikutnya tanpa restart</span>
+    </div>
+    {%- for k in semua %}{% with isi=k.isi, salah=[] %}{% include "prompts/_panel.html" %}{% endwith %}{% endfor %}
+  </section>
+  <aside class="pane-side">
+    <div id="lihat-cadangan"></div>
+    {%- for k in semua %}{% include "prompts/_cadangan.html" %}{% endfor %}
+  </aside>
+</div></div>
 {% endblock %}

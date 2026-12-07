@@ -1,0 +1,8 @@
+<div class="bk lihat">
+  <div class="bk-top row"><b>{{ r.cadangan }}</b><button type="button" class="btn sm ghost push" data-tutup="#lihat-cadangan" aria-label="Tutup">✕</button></div>
+  <pre class="code lihat-isi">{{ isi }}</pre>
+  <div class="bk-act">
+    <button type="button" class="btn sm" hx-post="/prompt/cadangan/{{ r.id }}/pulihkan" hx-swap="none"
+            hx-confirm="Pulihkan {{ r.cadangan }}? Isi saat ini dicadangkan dulu.">Pulihkan isi ini</button>
+  </div>
+</div>

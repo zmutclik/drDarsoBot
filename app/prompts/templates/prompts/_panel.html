@@ -1,0 +1,16 @@
+{%- set huruf = "a" if k.jenis.kunci == "system" else "b" -%}
+<form class="fpanel fp-{{ huruf }}" id="panel-{{ k.jenis.kunci }}" hx-post="/prompt/simpan" hx-swap="none"{% if salah %} data-belum{% endif %}{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
+  <input type="hidden" name="berkas" value="{{ k.jenis.kunci }}">
+  <input type="hidden" name="versi" value="{{ k.versi }}">
+  {#- Baris baru setelah <textarea> dibuang parser HTML: tanpa ini baris kosong pertama isi file ikut hilang #}
+  <textarea class="editor" name="isi" spellcheck="false" aria-label="{{ k.jenis.judul }}">
+{{ isi }}</textarea>
+  {%- if salah %}<div class="form-salah">{% for s in salah %}<div class="ck bad">{{ s }}</div>{% endfor %}</div>{% endif %}
+  <div class="statusline">
+    <span>{% if k.terakhir %}Terakhir {{ "disimpan" if k.terakhir.aksi == "simpan" else "dipulihkan" }} {{ k.terakhir.created_at|localtime }} oleh {{ k.terakhir_oleh or "—" }}
+      {%- else %}Diubah {{ k.diubah|localtime }} (di luar web){% endif %} · {{ k.ringkasan }} · versi <code>{{ k.versi }}</code></span>
+    <span class="push"></span>
+    <button type="reset" class="btn ghost">Batal</button>
+    <button type="submit" class="btn primary">Simpan</button>
+  </div>
+</form>

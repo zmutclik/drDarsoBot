@@ -1,0 +1,21 @@
+{%- set huruf = "a" if k.jenis.kunci == "system" else "b" -%}
+{%- macro bk(r, nama) %}
+<div class="bk">
+  <div class="bk-top"><b>{{ r.created_at|localtime }}</b></div>
+  <div class="muted small">isi sebelum {{ "disimpan" if r.aksi == "simpan" else "dipulihkan" }} oleh {{ nama or "—" }} · {{ r.cadangan }}</div>
+  <div class="bk-act">
+    <button type="button" class="btn sm ghost" hx-get="/prompt/cadangan/{{ r.id }}" hx-target="#lihat-cadangan">Lihat</button>
+    <button type="button" class="btn sm ghost" hx-post="/prompt/cadangan/{{ r.id }}/pulihkan" hx-swap="none"
+            hx-confirm="Pulihkan {{ r.cadangan }}? Isi saat ini dicadangkan dulu.">Pulihkan</button>
+  </div>
+</div>
+{%- endmacro %}
+<div class="daftar-cadangan cb-{{ huruf }}" id="cadangan-{{ k.jenis.kunci }}"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
+  <div class="side-title">Cadangan {{ k.path.split("/")[-1] }}</div>
+  {%- for r, nama in k.cadangan[:3] %}{{ bk(r, nama) }}{% endfor %}
+  {%- if k.cadangan|length > 3 %}
+  <details class="lainnya"><summary class="more">Tampilkan {{ k.cadangan|length - 3 }} lainnya</summary>
+    {%- for r, nama in k.cadangan[3:] %}{{ bk(r, nama) }}{% endfor %}</details>
+  {%- endif %}
+  {%- if not k.cadangan %}<p class="empty small">Belum ada cadangan. Isi lama dicadangkan otomatis setiap kali menyimpan.</p>{% endif %}
+</div>

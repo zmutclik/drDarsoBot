@@ -1,0 +1,3 @@
+{% with oob=true %}{% include "prompts/_panel.html" %}{% include "prompts/_cadangan.html" %}{% endwith %}
+<div id="toast" hx-swap-oob="innerHTML"><p class="toast{% if not salah %} ok{% endif %}" role="status">{{ pesan }}</p></div>
+<div id="lihat-cadangan" hx-swap-oob="innerHTML"></div>
