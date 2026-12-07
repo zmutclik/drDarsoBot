@@ -1,0 +1,36 @@
+{%- macro dtk(ms) %}{{ ("%.1f"|format(ms / 1000))|replace(".", ",") ~ " dtk" if ms >= 1000 else ms ~ " ms" }}{% endmacro -%}
+<aside class="inspector" id="inspector" data-log="{{ log.id }}"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
+  <div class="ins-h">Proses jawaban {{ log.created_at|localtime("%H:%M") }}
+    <span class="muted small">total {{ dtk(log.latency_ms) }} · {{ "{:,}".format(log.tokens).replace(",", ".") }} token · status {{ log.status }}</span></div>
+  <ol class="steps">
+  {%- for s in langkah %}
+    {%- if s.langkah == "filter_darurat" %}
+    <li><span class="st-h">Filter darurat</span><span class="st-v">{{ ('cocok: "' ~ s.kata_kunci ~ '"') if s.kata_kunci else "tidak cocok" }} · {{ dtk(s.ms) }}</span></li>
+    {%- elif s.langkah == "llm" %}
+    <li><span class="st-h">LLM #{{ s.ke }} → {{ "pilih tool" if s.tool_calls else "susun jawaban" }}</span>
+      <span class="st-v">{{ dtk(s.ms) }}{% if s.tokens is defined %} · {{ s.tokens }} token{% endif %}</span>
+      {%- if s.error %}<div class="code ck bad">{{ s.error }}</div>{% endif %}
+      {%- for c in s.tool_calls %}<div class="code">{{ c.nama }}({{ c.argumen }})</div>{% endfor %}</li>
+    {%- elif s.langkah == "tool" %}
+    <li><span class="st-h">{% if s.endpoint %}SIMRS ({{ s.sumber }}) {{ s.endpoint }}{% else %}KB {{ s.nama }}{% endif %}</span>
+      <span class="st-v">{% if s.ms is defined %}{{ dtk(s.ms) }} · cache {{ s.cache }}{% else %}file{% endif %}</span>
+      {%- if s.error %}<div class="code ck bad">{{ s.error }}</div>{% endif %}
+      <details class="raw"><summary>Lihat hasil tool (JSON)</summary><pre class="code">{{ s.hasil|tojson(indent=2) }}</pre></details></li>
+    {%- elif s.langkah == "pesan_cadangan" %}
+    <li><span class="st-h">Pesan cadangan</span><div class="code ck bad">{{ s.alasan }}</div></li>
+    {%- endif %}
+  {%- endfor %}
+  </ol>
+  {%- if pemeriksaan %}
+  <div class="verify"><div class="ins-sub">{{ judul_cek }}</div>
+    {%- for c in pemeriksaan %}<div class="ck {{ 'ok' if c.ok else 'bad' }}">{{ "✓" if c.ok else "✗" }} {{ c.teks }}</div>{% endfor %}
+  </div>
+  {%- elif judul_cek %}<div class="verify"><div class="ins-sub">{{ judul_cek }}</div><div class="ck">Tidak ada nama dokter, jam, atau jumlah kamar untuk dicek.</div></div>
+  {%- endif %}
+  <details class="raw"><summary>JSON lengkap</summary><pre class="code" id="json-proses">{{ json }}</pre></details>
+  <div class="ins-foot">
+    <form hx-post="/coba-bot/kasus-uji/{{ log.id }}" hx-include="#form-coba [name=sesi]">
+      <button type="submit" class="btn sm ghost">Jadikan kasus uji</button></form>
+    <button type="button" class="btn sm ghost" data-salin="#json-proses">Salin JSON</button>
+  </div>
+</aside>

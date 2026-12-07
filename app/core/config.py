@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     KATA_KUNCI_DARURAT: str = "sesak nafas,nyeri dada hebat,pendarahan,penurunan kesadaran,luka bakar parah"
     SYSTEM_PROMPT_PATH: str = "prompts/system.md"
     KB_PATH: str = "kb/info_rs.md"
+    KASUS_UJI_PATH: str = "tests/kasus_uji.yaml"     # ditambah dari Coba Bot ("Jadikan kasus uji")
 
     @property
     def kata_kunci_darurat(self) -> list[str]:

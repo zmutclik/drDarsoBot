@@ -1,7 +1,33 @@
 {% extends "layout.html" %}
 {% block title %}Coba Bot — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
+{% block scripts %}<script defer src="{{ static_url('js/coba-bot.js') }}"></script>{% endblock %}
 {% block page %}
-<h1 class="page-h">Coba Bot</h1>
-<div class="card empty">Belum dibangun. Chat simulasi + inspektur proses jawaban; tercatat sebagai device_id "simulasi".<br>
-Acuan desain: <code>wireframe/prototype/coba-bot.html</code>.</div>
+<div class="cb-app">
+<div class="envbar">
+  <span class="badge{% if env.simrs == 'mock' %} warn{% endif %}">SIMRS: {{ env.simrs }}</span>
+  <span class="badge">{{ env.model }} · temp {{ env.temperature }}</span>
+  <span class="badge" title="8 karakter awal SHA-256 isi file">system.md {{ env.prompt }} · info_rs.md {{ env.kb }}</span>
+  <span class="push muted small">Tercatat di Log sebagai "simulasi" · tanpa kirim WhatsApp</span>
+</div>
+<div class="cb-body">
+<section class="pane grow chatcol">
+  <div class="headbar"><b>Simulasi chat</b><span class="muted small">klik jawaban bot untuk melihat prosesnya</span>
+    <a href="/coba-bot" class="btn sm ghost push">Mulai ulang</a></div>
+  <div class="scroll msgs" id="msgs">
+    {%- for log in logs %}{% include "simulations/_pesan.html" %}{% endfor %}
+    {%- if not logs %}<p class="empty pane-kosong" id="kosong">Ketik pertanyaan seperti pasien. Pertanyaan lanjutan memakai riwayat sesi ini.</p>{% endif %}
+    <div class="msg in htmx-indicator" id="menunggu">Bot sedang mengetik…</div>
+  </div>
+  <form class="composer" id="form-coba" hx-post="/coba-bot/kirim" hx-target="#menunggu" hx-swap="beforebegin"
+        hx-indicator="#menunggu" hx-disabled-elt="find button">
+    <input type="hidden" name="sesi" value="{{ sesi }}">
+    <input type="text" id="input-coba" name="pesan" maxlength="4000" placeholder="Ketik pertanyaan seperti pasien..." autocomplete="off" required autofocus>
+    <button type="submit" class="btn primary">Kirim</button>
+  </form>
+  {% if proses %}{% with log=proses.log, langkah=proses.langkah, pemeriksaan=proses.pemeriksaan, judul_cek=proses.judul_cek, json=proses.json %}{% include "simulations/_proses.html" %}{% endwith %}
+  {% else %}<aside class="inspector" id="inspector"><p class="empty">Proses jawaban tampil di sini.</p></aside>{% endif %}
+</section>
+</div>
+</div>
 {% endblock %}

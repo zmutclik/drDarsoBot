@@ -23,7 +23,7 @@
   `drdarsobot-gowa`, port 3001, network host, webhook → 127.0.0.1:8037; kredensial `GOWA_BASIC_AUTH` di `.env`)
 
 ## Status
-- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**. Sisanya placeholder.
+- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**. Sisanya placeholder.
 - Tahap 1 selesai (2026-12-05): `POST /api/webhook/gowa` (domain `app/webhook/`) → HMAC raw body, filter (event
   selain `message`, `is_from_me`, grup/status/saluran, non-teks), nomor diblokir, rate limit per nomor (dihitung di DB),
   dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
@@ -43,8 +43,11 @@
   worker saat darurat / status error), `activity_log` (`app/logs/service.catat`). Worker diam saat takeover kecuali
   darurat. Polling htmx tiap 4–5 dtk; server jawab 204 bila versi sama. Filter Jinja `nomor`, `nomor_samaran`,
   `perangkat` (`DEVICE_LABELS`) di `app/core/format.py`.
-- Berikutnya: menu Coba Bot (pakai `bot.service.jawab`, `device_id="simulasi"`), Prompt & Info RS, Dashboard, Log,
-  Perangkat, Pengguna.
+- Coba Bot selesai (2026-12-07, `app/simulations/`): riwayat simulasi = message_log `device_id="simulasi"`, nomor
+  `simulasi:<user_id>:<sesi>` (sesi 16 hex di URL `?sesi=`), tanpa tabel baru. Inspektur dari `detail_json`;
+  pemeriksaan otomatis di `app/bot/cek.py` (cek data & guardrail, dipakai lagi oleh skrip uji tahap 4).
+  "Jadikan kasus uji" menambah ke `KASUS_UJI_PATH` (format riwayat `[{role, teks}]`).
+- Berikutnya: Prompt & Info RS, Dashboard, Log, Perangkat, Pengguna.
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
   konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

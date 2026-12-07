@@ -312,6 +312,15 @@ body > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pane-kosong { margin: auto; }
 .msg-teks { white-space: pre-wrap; overflow-wrap: anywhere; }
 .state-bar form, .composer form { margin: 0; }
+.page.full > .cb-app { flex: 1; min-height: 0; }
+.ck.bad { background: var(--bad-soft, #fee2e2); color: var(--bad); }
+.ins-foot form { margin: 0; }
+.msg.pick.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.st-error { color: var(--bad); font-weight: 600; }
+.st-cache { color: var(--warn); font-weight: 600; }
+.htmx-indicator { display: none; }
+.htmx-request.htmx-indicator, .htmx-request .htmx-indicator { display: block; }
+.msg.in.htmx-indicator { color: var(--muted); font-style: italic; }
 .page.full { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .page-h { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0 0 16px; }
 .empty { color: var(--muted); }

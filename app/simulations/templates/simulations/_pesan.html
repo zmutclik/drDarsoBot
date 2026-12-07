@@ -1,0 +1,9 @@
+<div class="msg out"><span class="msg-teks">{{ log.pesan }}</span><div class="msg-meta">Anda · {{ log.created_at|localtime("%H:%M") }}</div></div>
+<div class="msg in pick" data-log="{{ log.id }}" hx-get="/coba-bot/proses/{{ log.id }}" hx-target="#inspector" hx-swap="outerHTML">
+  {%- if log.darurat %}<span class="tool">filter darurat · tanpa LLM</span><br>
+  {%- else %}{% for t in log.tools %}<span class="tool">{{ t.nama }}({% for k, v in t.argumen.items() %}{{ k }}: "{{ v }}"{% if not loop.last %}, {% endif %}{% endfor %})</span><br>{% endfor %}{% endif %}
+  <span class="msg-teks">{{ log.jawaban }}</span>
+  <div class="msg-meta">Bot · {{ "%.1f"|format(log.latency_ms / 1000)|replace(".", ",") }} dtk
+    {%- if not log.tools and not log.darurat %} · tanpa tool{% endif %}
+    {%- if log.status != "ok" %} · <span class="st-{{ log.status }}">{{ log.status }}{% if log.sumber_error %} {{ log.sumber_error }}{% endif %}</span>{% endif %} · klik untuk detail</div>
+</div>
