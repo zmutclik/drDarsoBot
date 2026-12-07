@@ -1,6 +1,20 @@
+import httpx
 import pytest
 
+from app.core.dependencies import get_http_client
+from app.main import app
 from tests.conftest import login, make_user
+
+
+@pytest.fixture(autouse=True)
+def gowa_tidak_terjangkau():
+    """Menu Perangkat memanggil GOWA; di sini cukup dipastikan halaman tetap tampil saat GOWA mati."""
+    def mati(request):
+        raise httpx.ConnectError("tidak ada GOWA di test")
+    c = httpx.AsyncClient(transport=httpx.MockTransport(mati))
+    app.dependency_overrides[get_http_client] = lambda: c
+    yield
+    app.dependency_overrides.pop(get_http_client, None)
 
 MENUS = ["/dashboard", "/live-chats", "/prompt", "/coba-bot", "/perangkat", "/log", "/pengguna"]
 

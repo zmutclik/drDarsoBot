@@ -1,0 +1,11 @@
+<div class="qr-box" hx-get="/perangkat/cek-login?d={{ d|urlencode }}&sampai={{ sampai }}&cara=kode" hx-trigger="every 2s" hx-swap="outerHTML">
+  <div class="kode-pairing" aria-label="Kode pairing">{{ kode }}</div>
+  <div>
+    <b>Masukkan kode ini di WhatsApp nomor {{ nomor|nomor }}</b>
+    <ol class="small">
+      <li>Buka notifikasi WhatsApp di HP, <i>atau</i> menu ⋮ / Setelan → <b>Perangkat tertaut</b> → <b>Tautkan perangkat</b>.</li>
+      <li>Pilih <b>Tautkan dengan nomor telepon saja</b>, lalu ketik kode di samping.</li>
+    </ol>
+    <span class="small muted">Kode berlaku ±{{ detik // 60 }} menit. Halaman diperbarui otomatis setelah terhubung.</span>
+  </div>
+</div>

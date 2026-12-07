@@ -1,0 +1,9 @@
+<div class="qr-box">
+  {%- if cara == "kode" %}
+  <div><b>Kode kedaluwarsa.</b> <span class="small muted">Minta kode baru lewat "Hubungkan dengan kode".</span></div>
+  {%- else %}
+  <div><b>QR kedaluwarsa.</b> <span class="small muted">Minta QR baru untuk mencoba lagi.</span></div>
+  <form hx-post="/perangkat/hubungkan" hx-target="#qr-area" hx-disabled-elt="find button">
+    <input type="hidden" name="d" value="{{ d }}"><button type="submit" class="btn primary sm">Muat ulang QR</button></form>
+  {%- endif %}
+</div>

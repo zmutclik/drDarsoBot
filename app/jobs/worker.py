@@ -74,7 +74,7 @@ async def execute(ctx: dict, job: Row) -> None:
         logger.exception("job_status_update_failed", extra={"job_id": job.id, "task": job.task})
 
 
-async def run_maintenance(engine: AsyncEngine) -> bool:
+async def run_maintenance(engine: AsyncEngine, http: httpx.AsyncClient | None = None) -> bool:
     """Jalankan semua fungsi @maintenance bila lock didapat. Worker lain melewati putaran ini, sehingga
     DELETE/UPDATE pembersihan tidak saling menunggu row lock. Lock lepas otomatis bila koneksi putus."""
     async with engine.connect() as conn:
@@ -83,7 +83,8 @@ async def run_maintenance(engine: AsyncEngine) -> bool:
         if not acquired:
             return False
         # Semua fungsi memakai koneksi pemegang lock: tidak butuh slot pool tambahan
-        ctx = {"db": async_sessionmaker(conn, autoflush=False, expire_on_commit=False)}
+        # "http": maintenance yang memantau layanan luar (mis. status perangkat GOWA)
+        ctx = {"db": async_sessionmaker(conn, autoflush=False, expire_on_commit=False), "http": http}
         try:
             for fn in MAINTENANCE:
                 try:
@@ -96,11 +97,11 @@ async def run_maintenance(engine: AsyncEngine) -> bool:
     return True
 
 
-async def maintenance_loop(engine: AsyncEngine, stop: asyncio.Event) -> None:
+async def maintenance_loop(engine: AsyncEngine, stop: asyncio.Event, http: httpx.AsyncClient | None = None) -> None:
     # Task terpisah dari loop claim: pembersihan tidak menunda claim, dan tetap jalan saat semua slot penuh
     while not stop.is_set():
         try:
-            await run_maintenance(engine)
+            await run_maintenance(engine, http)
         except Exception:
             logger.exception("maintenance_failed")
         try:
@@ -145,7 +146,7 @@ async def run(stop: asyncio.Event, *, concurrency: int | None = None,
     running: dict[asyncio.Task, int] = {}             # task → job_id
     claim_failures = 0
     stop_waiter = asyncio.create_task(stop.wait())
-    maintenance_task = asyncio.create_task(maintenance_loop(engine, stop))
+    maintenance_task = asyncio.create_task(maintenance_loop(engine, stop, http))
     try:
         while not stop.is_set():
             free = concurrency - len(running)

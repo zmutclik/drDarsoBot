@@ -1,7 +1,73 @@
 {% extends "layout.html" %}
 {% block title %}Perangkat — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
+{% block scripts %}<script defer src="{{ static_url('js/perangkat.js') }}"></script>{% endblock %}
 {% block page %}
-<h1 class="page-h">Perangkat</h1>
-<div class="card empty">Belum dibangun. Daftar perangkat GOWA, status koneksi, QR, riwayat koneksi.<br>
-Acuan desain: <code>wireframe/prototype/perangkat.html</code>.</div>
+<div class="pg-app"><div class="pg-body">
+<aside class="dlist">
+  {%- for p in semua %}
+  <a href="/perangkat?d={{ p.id|urlencode }}" class="ditem{% if pilih and p.id == pilih.id %} sel{% endif %}">
+    <span class="dot {{ 'ok' if p.terhubung else 'bad' }}"></span>
+    <span><b>{{ p.label }}</b><br><span class="small muted">{{ (p.nomor|nomor) if p.nomor else "belum terhubung" }}</span></span></a>
+  {%- endfor %}
+  <details class="tambah">
+    <summary class="ditem add">+ Tambah perangkat</summary>
+    <form class="tambah-form" hx-post="/perangkat/tambah">
+      <label class="small muted" for="device-id">ID perangkat (huruf kecil, tanpa spasi)</label>
+      <input id="device-id" class="inp" name="device_id" required maxlength="40" pattern="[a-z0-9][a-z0-9_\-]{1,39}" placeholder="mis. igd">
+      <span class="small muted">Label tampilan diatur di <code>DEVICE_LABELS</code> (.env).</span>
+      <button type="submit" class="btn primary sm">Tambah</button>
+    </form>
+  </details>
+</aside>
+<main class="pg-main">
+  {%- if galat %}<div class="ck bad">{{ galat }}</div>{% endif %}
+  {%- if pilih %}
+  <div class="dhead">
+    <div><div class="big">{{ pilih.label }}</div>
+      <div class="small muted">{{ (pilih.nomor|nomor) if pilih.nomor else "nomor belum ada" }}{% if pilih.nama_wa %} · {{ pilih.nama_wa }}{% endif %} · device_id: <code>{{ pilih.id }}</code></div></div>
+    {%- if pilih.terhubung %}<span class="stat ok"><span class="dot ok"></span>Terhubung</span>
+    {%- else %}<span class="stat bad"><span class="dot bad"></span>Terputus</span>
+    <form class="push" hx-post="/perangkat/hubungkan" hx-target="#qr-area" hx-disabled-elt="find button">
+      <input type="hidden" name="d" value="{{ pilih.id }}"><button type="submit" class="btn primary">Hubungkan (QR)</button></form>
+    {%- endif %}
+  </div>
+  {%- if not pilih.terhubung %}
+  <details class="pakai-kode">
+    <summary class="small">HP tidak bisa memindai QR? <b>Hubungkan dengan kode</b></summary>
+    <form class="row" hx-post="/perangkat/hubungkan-kode" hx-target="#qr-area" hx-disabled-elt="find button">
+      <input type="hidden" name="d" value="{{ pilih.id }}">
+      <label class="small muted" for="nomor-kode">Nomor WhatsApp yang akan ditautkan</label>
+      <input id="nomor-kode" class="inp" name="nomor" inputmode="numeric" required maxlength="32" placeholder="081234567890"
+             data-hanya-angka value="{{ ('0' ~ pilih.nomor[2:]) if pilih.nomor.startswith('62') else pilih.nomor }}">
+      <button type="submit" class="btn sm">Minta kode</button>
+    </form>
+  </details>
+  {%- endif %}
+  <div id="qr-area"></div>
+  <div class="kpis">
+    <div><span class="small muted">Pesan hari ini</span><b>{{ stat.pesan_hari_ini }}</b></div>
+    <div><span class="small muted">Pesan terakhir</span><b>{{ stat.pesan_terakhir|localtime("%d/%m %H:%M") if stat.pesan_terakhir else "—" }}</b></div>
+    <div><span class="small muted">Terputus</span><b>{{ stat.terputus_7_hari }}× / 7 hari</b></div>
+  </div>
+  <div class="sub">Riwayat koneksi</div>
+  <div class="hist">
+    {%- for e, nama in stat.riwayat %}
+    <div class="h"><span class="mono small">{{ e.created_at|localtime("%d/%m %H:%M") }}</span><span class="dot {{ 'ok' if e.event == 'terhubung' else 'bad' }}"></span>
+      <span>{{ "Terhubung" if e.event == "terhubung" else "Terputus" }}{% if nama %} oleh {{ nama }}{% endif %}{% if e.keterangan %} — {{ e.keterangan }}{% endif %}</span></div>
+    {%- else %}
+    <div class="h"><span></span><span></span><span class="muted">Belum ada riwayat. Perubahan status dicatat otomatis oleh worker (±1 menit).</span></div>
+    {%- endfor %}
+  </div>
+  {%- if pilih.terhubung %}
+  <div class="danger"><div><b>Putuskan perangkat</b><div class="small muted">Bot berhenti menerima & membalas di nomor ini. Nomor harus dipindai ulang untuk tersambung lagi.</div></div>
+    <form class="push" hx-post="/perangkat/putuskan" hx-confirm="Putuskan {{ pilih.label }} ({{ pilih.nomor|nomor }})? Nomor harus dipindai ulang untuk tersambung lagi.">
+      <input type="hidden" name="d" value="{{ pilih.id }}"><button type="submit" class="btn ghost">Putuskan…</button></form>
+  </div>
+  {%- endif %}
+  {%- elif not galat %}
+  <p class="empty">Belum ada perangkat di GOWA. Tambahkan perangkat lalu pindai QR dari WhatsApp di HP.</p>
+  {%- endif %}
+</main>
+</div></div>
 {% endblock %}

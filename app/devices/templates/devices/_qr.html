@@ -1,0 +1,11 @@
+<div class="qr-box" hx-get="/perangkat/cek-login?d={{ d|urlencode }}&sampai={{ sampai }}" hx-trigger="every 2s" hx-swap="outerHTML">
+  <img src="/perangkat/qr/{{ nama }}" alt="QR WhatsApp untuk {{ d }}" width="240" height="240">
+  <div>
+    <b>Pindai dari WhatsApp di HP</b>
+    <ol class="small">
+      <li>Buka WhatsApp → menu ⋮ / Setelan → <b>Perangkat tertaut</b>.</li>
+      <li>Ketuk <b>Tautkan perangkat</b>, lalu arahkan kamera ke QR ini.</li>
+    </ol>
+    <span class="small muted">QR berlaku ±{{ detik }} detik. Halaman diperbarui otomatis setelah terhubung.</span>
+  </div>
+</div>

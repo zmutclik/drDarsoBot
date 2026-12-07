@@ -168,7 +168,10 @@ async def test_http_client_is_injected_into_tasks():
         await wait_until(lambda: _status_is("done"))
         stop.set()
         await run
-    assert [c.url.path for c in calls] == ["/ping"]          # API sungguhan tidak pernah dipanggil
+    # Semua I/O lewat client yang disuntikkan (API sungguhan tidak pernah dipanggil): job, dan maintenance
+    # pemantau perangkat GOWA (GET /devices) yang ikut berjalan
+    paths = [c.url.path for c in calls]
+    assert paths.count("/ping") == 1 and set(paths) <= {"/ping", "/devices"}
 
 
 async def test_sigterm_requeues_running_jobs_quickly():
