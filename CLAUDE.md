@@ -23,7 +23,7 @@
   `drdarsobot-gowa`, port 3001, network host, webhook → 127.0.0.1:8037; kredensial `GOWA_BASIC_AUTH` di `.env`)
 
 ## Status
-- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**, **Prompt & Info RS**, **Perangkat**, **Log**, **Pengguna**. Sisanya (Dashboard) placeholder.
+- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**, **Prompt & Info RS**, **Perangkat**, **Log**, **Pengguna**, **Dashboard** (tahap 3 selesai).
 - Tahap 1 selesai (2026-12-05): `POST /api/webhook/gowa` (domain `app/webhook/`) → HMAC raw body, filter (event
   selain `message`, `is_from_me`, grup/status/saluran, non-teks), nomor diblokir, rate limit per nomor (dihitung di DB),
   dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
@@ -60,7 +60,10 @@
 - Pengguna selesai (2026-12-07, `app/users/`): tambah (modal tanpa JS: checkbox `.tg`), reset password (cabut sesi,
   buka kunci; reset akun sendiri → /login), nonaktifkan/aktifkan (cabut sesi; login nonaktif → 403 hanya setelah
   password benar; `get_current_user` juga menolak user nonaktif). Tanpa hapus. CLI `create-user --nama`.
-- Berikutnya: Dashboard.
+- Dashboard selesai (2026-12-07, `app/dashboard/`): dihitung dari tabel yang ada (simulasi tidak dihitung), batas hari
+  = `DISPLAY_TIMEZONE`; "Hari ini" dibandingkan dengan hari yang sama minggu lalu s/d jam yang sama. Grafik = SVG
+  (CSP melarang `style` inline). Indeks baru `ix_percakapan_waktu`. Polling htmx tiap 30 dtk (`hx-select`).
+- Berikutnya: tahap 4 (pengujian) & tahap 5 (deployment).
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
   konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

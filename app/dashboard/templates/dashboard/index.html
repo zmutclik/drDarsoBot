@@ -1,7 +1,85 @@
 {% extends "layout.html" %}
 {% block title %}Dashboard — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
 {% block page %}
-<h1 class="page-h">Dashboard</h1>
-<div class="card empty">Belum dibangun. Kartu angka, grafik pesan per hari, pemakaian tool, status perangkat, error terakhir.<br>
-Acuan desain: <code>wireframe/prototype/dashboard.html</code>.</div>
+{%- set q = {"rentang": rentang, "perangkat": perangkat} %}
+{%- set judul_rentang = {"hari": "hari ini", "7": "7 hari", "30": "30 hari"}[rentang] %}
+<div class="db-app"><div class="db-body">
+<main class="db-main scroll" id="dash" hx-get="/dashboard?{{ q|urlencode }}" hx-trigger="every 30s" hx-select="#dash" hx-swap="outerHTML">
+  <form class="toolbar" hx-get="/dashboard" hx-trigger="change" hx-target="#dash" hx-select="#dash" hx-swap="outerHTML" hx-push-url="true">
+    <div class="seg" role="radiogroup" aria-label="Rentang waktu">
+      {%- for k, l in [("hari", "Hari ini"), ("7", "7 hari"), ("30", "30 hari")] %}
+      <input type="radio" name="rentang" id="rentang-{{ k }}" value="{{ k }}"{% if k == rentang %} checked{% endif %} hidden><label for="rentang-{{ k }}">{{ l }}</label>
+      {%- endfor %}
+    </div>
+    <select class="sel inp" name="perangkat" aria-label="Perangkat"><option value="">Semua perangkat</option>
+      {%- for d in semua_perangkat %}<option value="{{ d }}"{% if d == perangkat %} selected{% endif %}>{{ d|perangkat }}</option>{% endfor %}</select>
+    <span class="muted small push">Diperbarui {{ diperbarui.strftime("%H:%M") }} · otomatis tiap 30 dtk</span>
+  </form>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-l">Pesan masuk</div><div class="stat-v">{{ r.masuk }}</div>
+      <div class="stat-s">{% if r.perubahan is none %}{{ r.label_banding|replace("vs ", "belum ada data ") }}{% else %}{{ "%+d"|format(r.perubahan) }}% {{ r.label_banding }}{% endif %}</div></div>
+    <div class="stat"><div class="stat-l">Dijawab bot</div><div class="stat-v">{{ r.dijawab_bot }}</div><div class="stat-s">{{ r.persen_bot }}</div></div>
+    <div class="stat"><div class="stat-l">Dibalas operator</div><div class="stat-v">{{ r.dibalas_operator }}</div><div class="stat-s">&nbsp;</div></div>
+    <div class="stat"><div class="stat-l">Takeover aktif</div><div class="stat-v">{{ r.takeover|length }}</div>
+      <div class="stat-s ell">{{ r.takeover|unique|join(", ") if r.takeover else "—" }}</div></div>
+    <div class="stat{% if r.error %} bad{% endif %}"><div class="stat-l">Error</div><div class="stat-v">{{ r.error }}</div>
+      <div class="stat-s">{% for s, n in r.error_per_sumber.items() %}{{ n }} {{ s|upper }}{% if not loop.last %} · {% endif %}{% else %}&nbsp;{% endfor %}</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h">Pesan masuk per hari</div>
+      <div class="bars">
+      {%- for label, n, hari_ini in r.per_hari %}
+        {%- set tinggi = (n * 100 / r.maks_hari) if r.maks_hari else 0 %}
+        <div class="bcol{% if hari_ini %} today{% endif %}"><span class="bval">{{ n }}</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="{{ 100 - tinggi }}" width="10" height="{{ tinggi }}"/></svg>
+          <span class="blab">{{ label }}</span></div>
+      {%- endfor %}
+      </div></div>
+    <div class="card"><div class="card-h">Pemakaian tool ({{ judul_rentang }})</div>
+      {%- for nama, n in r.tool %}
+      <div class="hrow"><span class="hlab mono">{{ nama }}</span>
+        <svg class="htrack" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hfill-r" width="{{ (n * 100 / r.maks_tool) if r.maks_tool else 0 }}" height="10"/></svg>
+        <span class="hval">{{ n }}</span></div>
+      {%- endfor %}
+      <div class="kv"><span>Rata-rata latency</span><b>{{ ("%.1f dtk"|format(r.latency_rata))|replace(".", ",") if r.latency_rata is not none else "—" }}</b></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h">Status perangkat</div>
+      {%- if status is none %}<div class="ck bad">GOWA tidak dapat dihubungi: status perangkat tidak tersedia.</div>
+      {%- elif not status %}<p class="empty">Belum ada perangkat. <a href="/perangkat">Tambah di menu Perangkat →</a></p>
+      {%- else %}
+      <table class="tbl">
+      {%- for s in status %}
+        <tr><td><b>{{ s.p.label }}</b><br><span class="muted small">{{ (s.p.nomor|nomor) if s.p.nomor else "belum terhubung" }}</span></td>
+          {%- if s.p.terhubung %}
+          <td><span class="dot ok"></span>Terhubung</td>
+          <td class="muted small">{{ ("pesan terakhir " ~ s.pesan_terakhir|localtime("%d/%m %H:%M")) if s.pesan_terakhir else "belum ada pesan" }}</td><td></td>
+          {%- else %}
+          <td><span class="dot bad"></span><b>Terputus</b></td>
+          <td class="muted small">{{ ("terputus sejak " ~ s.terputus_sejak|localtime("%d/%m %H:%M")) if s.terputus_sejak else "" }}</td>
+          <td class="act"><a href="/perangkat?d={{ s.p.id|urlencode }}" class="btn sm primary">Hubungkan</a></td>
+          {%- endif %}</tr>
+      {%- endfor %}
+      </table>
+      {%- endif %}
+    </div>
+    <div class="card"><div class="card-h">Error terakhir <a href="/log?status=error{% if perangkat %}&amp;perangkat={{ perangkat|urlencode }}{% endif %}" class="push small">Lihat di Log →</a></div>
+      {%- if r.error_terakhir %}
+      <table class="tbl">
+      {%- for e in r.error_terakhir %}
+        <tr><td class="mono nowrap">{{ e.waktu|localtime("%d/%m %H:%M") }}</td><td><span class="badge">{{ e.sumber }}</span></td>
+          <td class="ell" title="{{ e.penyebab }}">{{ e.penyebab }}</td>
+          <td class="muted small nowrap">{{ e.nomor|nomor_samaran if e.nomor else e.device_id|perangkat }}</td></tr>
+      {%- endfor %}
+      </table>
+      {%- else %}<p class="empty">Tidak ada error. 🎉</p>{% endif %}
+    </div>
+  </div>
+</main>
+</div></div>
 {% endblock %}

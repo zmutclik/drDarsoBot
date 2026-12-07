@@ -19,6 +19,8 @@ class Percakapan(Base):
         Index("ix_percakapan_nomor_waktu", "nomor_wa", "created_at"),
         # Riwayat per percakapan (bot & Live Chats)
         Index("ix_percakapan_device_nomor", "device_id", "nomor_wa", "id"),
+        # Dashboard & menu Perangkat: hitung pesan per rentang waktu
+        Index("ix_percakapan_waktu", "created_at", "arah"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)

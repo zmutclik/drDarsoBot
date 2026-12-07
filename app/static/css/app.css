@@ -352,6 +352,13 @@ body > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pu-main > .small.muted { margin-top: 10px; }
 .inp.bad { border-color: var(--bad); }
 .err-teks { color: var(--bad); font-weight: 400; }
+.page.full > .db-app { flex: 1; min-height: 0; }
+.db-main.scroll { overflow-y: auto; }
+.bar-svg { width: 100%; max-width: 44px; flex: 1; min-height: 0; display: block; }
+.bar-r { fill: #99d5cf; }
+.bcol.today .bar-r { fill: var(--accent); }
+svg.htrack { display: block; width: 100%; height: 10px; }
+.hfill-r { fill: var(--accent); }
 .page.full { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .page-h { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0 0 16px; }
 .empty { color: var(--muted); }
