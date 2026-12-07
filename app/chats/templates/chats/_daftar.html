@@ -1,0 +1,2 @@
+<div id="daftar" class="scroll" data-darurat="{{ darurat_terakhir }}" hx-get="/live-chats/daftar?v={{ versi }}"
+     hx-include="#cari" hx-trigger="every 5s, percakapan-berubah from:body" hx-swap="outerHTML">{{ isi|safe }}</div>

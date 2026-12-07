@@ -2,20 +2,28 @@ import logging
 from enum import StrEnum
 
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.database import db_now_plus
 from app.jobs.queue import enqueue
-from app.webhook.models import PESAN_MAX_LENGTH, Percakapan
+from app.webhook.models import PESAN_MAX_LENGTH, Percakapan, Takeover
 from app.webhook.schemas import PesanMasuk, PesanPayload, WebhookEnvelope
 
 log = logging.getLogger(__name__)
 
 TASK_BALAS = "webhook.balas_pesan"
 CHAT_BUKAN_PRIBADI = ("@g.us", "@broadcast", "@newsletter")   # grup, status, saluran: tidak dilayani
+
+
+def takeover_aktif():
+    """Kondisi takeover yang masih berlaku: belum dikembalikan dan operator aktif dalam TAKEOVER_TIMEOUT_MENIT.
+    Takeover yang lewat batas dianggap selesai saat itu juga; maintenance `tutup_takeover_kedaluwarsa`
+    hanya merapikan barisnya."""
+    return and_(Takeover.aktif.is_(True),
+                Takeover.aktivitas_terakhir > db_now_plus(-settings.TAKEOVER_TIMEOUT_MENIT * 60))
 
 
 class Hasil(StrEnum):

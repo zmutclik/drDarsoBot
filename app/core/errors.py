@@ -17,6 +17,7 @@ MESSAGES = {
     422: "Parameter permintaan tidak valid.",
     429: "Terlalu banyak percobaan. Coba lagi nanti.",
     500: "Terjadi kesalahan di server.",
+    502: "Gagal mengirim lewat WhatsApp: GOWA tidak dapat dihubungi atau perangkat terputus.",
 }
 
 

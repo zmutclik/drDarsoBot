@@ -19,5 +19,5 @@
     <button type="submit" class="linkbtn">Logout</button>
   </form>
 </header>
-<div class="page">{% block page %}{% endblock %}</div>
+<div class="page {% block page_class %}{% endblock %}">{% block page %}{% endblock %}</div>
 {% endblock %}

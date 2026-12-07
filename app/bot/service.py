@@ -37,6 +37,7 @@ class Jawaban:
     status: str = "ok"                   # ok | cache | error
     sumber_error: str | None = None      # llm | simrs
     darurat: bool = False
+    kata_kunci: str | None = None        # kata kunci darurat yang cocok
     tools: list[dict] = field(default_factory=list)      # [{"nama", "argumen"}]
     tokens: int = 0
     latency_ms: int = 0
@@ -82,7 +83,7 @@ async def jawab(http: httpx.AsyncClient, pesan: str, riwayat: list[tuple[str, st
     kunci = darurat.cari_kata_kunci(pesan)
     langkah.append({"langkah": "filter_darurat", "kata_kunci": kunci, "ms": _ms(mulai)})
     if kunci:
-        return Jawaban(teks=darurat.template_igd(), darurat=True, latency_ms=_ms(mulai),
+        return Jawaban(teks=darurat.template_igd(), darurat=True, kata_kunci=kunci, latency_ms=_ms(mulai),
                        detail={"langkah": langkah})
 
     prompt, kb = system_prompt(), knowledge_base()

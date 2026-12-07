@@ -1,0 +1,55 @@
+{%- set url = "d=" ~ (det.device_id|urlencode) ~ "&n=" ~ (det.nomor_wa|urlencode) -%}
+{%- set t = det.takeover -%}
+{%- set milik_saya = t and t.user_id == user.id -%}
+{%- macro aksi(path, label, kelas) -%}
+<form hx-post="/live-chats/{{ path }}" hx-target="#chat-pane" hx-swap="outerHTML">
+  <input type="hidden" name="d" value="{{ det.device_id }}"><input type="hidden" name="n" value="{{ det.nomor_wa }}">
+  <button type="submit" class="btn sm {{ kelas }}">{{ label }}</button>
+</form>
+{%- endmacro -%}
+<section class="pane pane-chat" id="chat-pane" data-kunci="{{ det.device_id }}|{{ det.nomor_wa }}"
+         hx-get="/live-chats/chat?{{ url }}&v={{ versi }}" hx-trigger="every 4s" hx-swap="outerHTML">
+  <div class="pane-head"><b>{{ det.nomor_wa|nomor }}</b><span class="badge dev">{{ det.device_id|perangkat }}</span>
+    {%- for jenis in det.perhatian|map(attribute="jenis")|unique %}
+    {%- if jenis == "darurat" %}<span class="badge urgent">Darurat</span>{% else %}<span class="badge warn">Bot gagal</span>{% endif %}
+    {%- endfor %}
+    {%- if det.perhatian %}{% set p = det.perhatian[-1] %}
+    <span class="muted small push">{{ p.keterangan }} · {{ p.created_at|localtime("%H:%M") }}</span>{% endif %}
+  </div>
+  {% if milik_saya %}
+  <div class="state-bar op">Anda mengambil alih · lepas otomatis dalam <b class="hitung-mundur" data-sisa="{{ det.sisa_detik }}">{{ det.sisa_detik // 60 }}:{{ "%02d"|format(det.sisa_detik % 60) }}</b>
+    <span class="push"></span>{{ aksi("kembalikan", "Kembalikan ke bot", "") }}</div>
+  {% elif t %}
+  <div class="state-bar op">{{ det.operator or "Operator lain" }} mengambil alih
+    <span class="push"></span>{{ aksi("kembalikan", "Kembalikan ke bot", "ghost") }}</div>
+  {% else %}
+  <div class="state-bar">Bot sedang menangani<span class="push"></span>
+    {%- if det.perhatian %}{{ aksi("tandai-dicek", "Tandai sudah dicek", "ghost") }}{% endif %}
+    {{- aksi("ambil-alih", "Ambil alih", "primary") }}</div>
+  {% endif %}
+  <div class="scroll msgs">
+    {%- for b in det.baris %}
+    {%- if b.sistem %}
+    <div class="sysline">{{ b.sistem }} · {{ b.waktu|localtime("%H:%M") }}</div>
+    {%- else %}{% set p = b.pesan %}
+    <div class="msg {{ 'in' if p.arah == 'masuk' else 'out' }}">
+      {%- if b.tool %}<span class="tool">{{ b.tool }}</span><br>{% endif %}
+      <span class="msg-teks">{{ p.pesan }}</span>
+      <div class="msg-meta">{{ {"pasien": "Pasien", "bot": "Bot", "operator": "Operator"}[p.pengirim] }} · {{ p.created_at|localtime("%d/%m %H:%M") }}</div>
+    </div>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  {% if milik_saya %}
+  <div class="quick"><span class="quick-label">Template:</span>
+    {%- for b in balasan_cepat %}<button type="button" class="chip" data-template="{{ b.teks }}">{{ b.label }}</button>{% endfor %}
+  </div>
+  <form class="composer" id="form-balas" hx-post="/live-chats/kirim" hx-target="#chat-pane" hx-swap="outerHTML">
+    <input type="hidden" name="d" value="{{ det.device_id }}"><input type="hidden" name="n" value="{{ det.nomor_wa }}">
+    <input type="text" id="input-balas" name="teks" maxlength="4000" placeholder="Tulis balasan sebagai operator..." autocomplete="off" required hx-preserve>
+    <button type="submit" class="btn primary">Kirim <span class="kbd">Enter</span></button>
+  </form>
+  {% else %}
+  <div class="composer"><span class="locked">{{ "Bot sedang menangani. Ambil alih untuk membalas." if not t else "Percakapan ditangani operator lain." }}</span></div>
+  {% endif %}
+</section>

@@ -1,0 +1,39 @@
+{%- macro item(r) -%}
+{%- set url = "d=" ~ (r.device_id|urlencode) ~ "&n=" ~ (r.nomor_wa|urlencode) -%}
+{%- set p = r.terakhir -%}
+<a class="conv" data-kunci="{{ r.device_id }}|{{ r.nomor_wa }}" href="/live-chats?{{ url }}"
+   hx-get="/live-chats/chat?{{ url }}" hx-target="#chat-pane" hx-swap="outerHTML" hx-push-url="/live-chats?{{ url }}">
+  <div class="conv-top"><span class="conv-num">{{ r.nomor_wa|nomor }}</span><span class="conv-time">{{ p.created_at|localtime("%H:%M") }}</span></div>
+  <div class="conv-snip">{% if p.pengirim == "bot" %}Bot: {% elif p.pengirim == "operator" %}Operator: {% endif %}{{ p.pesan|truncate(90) }}</div>
+  <div class="conv-meta">
+    {%- for jenis in r.perhatian|map(attribute="jenis")|unique %}
+    {%- if jenis == "darurat" %}<span class="badge urgent">Darurat</span>{% else %}<span class="badge warn">Bot gagal</span>{% endif %}
+    {%- endfor %}
+    {%- if r.takeover %}<span class="badge op">{{ "Anda" if r.takeover.user_id == user.id else (r.operator or "Operator") }}</span>
+    {%- elif not r.perhatian %}<span class="badge">Bot</span>{% endif %}
+    <span class="badge dev">{{ r.device_id|perangkat }}</span>
+    {%- if r.kelompok != "bot" %}
+      {%- set sejak = r.menunggu_sejak if r.belum_dibalas else (r.perhatian[0].created_at if r.perhatian else none) %}
+      {%- if sejak %}<span class="conv-wait">menunggu {{ [((sekarang - sejak).total_seconds() // 60)|int, 0]|max }} mnt</span>{% endif %}
+      {%- if r.belum_dibalas %}<span class="unread">{{ r.belum_dibalas }}</span>{% endif %}
+    {%- endif %}
+  </div>
+</a>
+{%- endmacro -%}
+{% if kelompok.perhatian %}
+<div class="section-label strong">Perlu perhatian · {{ kelompok.perhatian|length }}</div>
+{% for r in kelompok.perhatian %}{{ item(r) }}{% endfor %}
+{% endif %}
+{% if kelompok.operator %}
+<div class="section-label">Ditangani operator · {{ kelompok.operator|length }}</div>
+{% for r in kelompok.operator %}{{ item(r) }}{% endfor %}
+{% endif %}
+{% if kelompok.bot %}
+<details class="group"{% if not kelompok.perhatian and not kelompok.operator %} open{% endif %}>
+  <summary class="section-label">Bot menangani · {{ kelompok.bot|length }} <span class="muted">tampilkan</span></summary>
+  {% for r in kelompok.bot %}{{ item(r) }}{% endfor %}
+</details>
+{% endif %}
+{% if not (kelompok.perhatian or kelompok.operator or kelompok.bot) %}
+<p class="empty pane-pad">{{ "Tidak ada nomor yang cocok." if q else "Belum ada percakapan." }}</p>
+{% endif %}

@@ -2,15 +2,17 @@ import asyncio
 import contextlib
 import logging
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
+from app.bot import darurat
 from app.bot import service as bot
 from app.core.config import settings
 from app.integrations import gowa
-from app.jobs.queue import task
-from app.webhook.models import Percakapan
-from app.webhook.service import TASK_BALAS
+from app.core.database import db_now_plus, db_time_plus
+from app.jobs.queue import maintenance, task
+from app.webhook.models import Percakapan, Perhatian, Takeover
+from app.webhook.service import TASK_BALAS, takeover_aktif
 
 log = logging.getLogger(__name__)
 
@@ -51,9 +53,13 @@ async def balas_pesan(ctx: dict, percakapan_id: int) -> None:
                    Percakapan.id < masuk.id)
             .order_by(Percakapan.id.desc()).limit(settings.RIWAYAT_N_PESAN)
         ))
+        diambil_alih = await db.scalar(select(Takeover.id).where(
+            Takeover.device_id == masuk.device_id, Takeover.nomor_wa == masuk.nomor_wa, takeover_aktif()))
     riwayat = [("user" if p.arah == "masuk" else "assistant", p.pesan) for p in reversed(sebelumnya)]
 
-    # TODO tahap 3: percakapan yang sedang di-takeover tidak dibalas bot (setelah filter darurat, §5).
+    # Sedang diambil alih operator: bot diam, kecuali pesan darurat (template IGD tetap dikirim, §5)
+    if diambil_alih is not None and not darurat.cari_kata_kunci(masuk.pesan):
+        return
 
     # 2. Susun jawaban (LLM/SIMRS) lalu kirim ke GOWA, semuanya di luar transaksi. LLM/SIMRS gagal tidak
     #    melempar (pesan cadangan); GOWA gagal → exception → worker me-retry (jawaban disusun ulang).
@@ -85,7 +91,36 @@ async def balas_pesan(ctx: dict, percakapan_id: int) -> None:
             )
             db.add(keluar)
             await db.flush()
-            db.add(bot.buat_log(jawaban, device_id=masuk.device_id, nomor_wa=masuk.nomor_wa, pesan=masuk.pesan,
-                                percakapan_id=keluar.id))
+            log_bot = bot.buat_log(jawaban, device_id=masuk.device_id, nomor_wa=masuk.nomor_wa, pesan=masuk.pesan,
+                                   percakapan_id=keluar.id)
+            db.add(log_bot)
+            await db.flush()
+            perhatian = _perhatian(jawaban)
+            if perhatian and diambil_alih is None:      # sedang diambil alih: operator sudah menangani
+                jenis, keterangan = perhatian
+                db.add(Perhatian(device_id=masuk.device_id, nomor_wa=masuk.nomor_wa, jenis=jenis,
+                                 keterangan=keterangan, message_log_id=log_bot.id))
     except IntegrityError:
         log.info("balasan_sudah_tercatat", extra={"percakapan_id": percakapan_id})
+
+
+def _perhatian(j: bot.Jawaban) -> tuple[str, str] | None:
+    """(jenis, keterangan) untuk kelompok "Perlu perhatian" di Live Chats."""
+    if j.darurat:
+        return "darurat", f'Kata kunci: "{j.kata_kunci}" · template IGD terkirim'
+    if j.status == "error":
+        return "bot_gagal", "SIMRS gagal, pasien diarahkan ke loket/admisi" if j.sumber_error == "simrs" \
+            else "LLM gagal, pesan cadangan terkirim"
+    return None
+
+
+@maintenance
+async def tutup_takeover_kedaluwarsa(ctx: dict) -> None:
+    """Takeover tanpa aktivitas operator selama TAKEOVER_TIMEOUT_MENIT ditutup (selesai_oleh NULL = otomatis)."""
+    batas = settings.TAKEOVER_TIMEOUT_MENIT * 60
+    async with ctx["db"]() as db, db.begin():
+        await db.execute(
+            update(Takeover)
+            .where(Takeover.aktif.is_(True), Takeover.aktivitas_terakhir <= db_now_plus(-batas))
+            .values(aktif=None, selesai=db_time_plus(Takeover.aktivitas_terakhir, batas))
+        )

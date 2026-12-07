@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.core.config import settings
 from app.core.discovery import APP_DIR
+from app.core.format import label_perangkat, nomor_samaran, nomor_tampil
 
 
 def _common_context(request: Request) -> dict:
@@ -51,6 +52,9 @@ templates = Jinja2Templates(
 templates.env.auto_reload = settings.DEBUG   # production: tanpa stat() file tiap render
 templates.env.globals["static_url"] = static_url
 templates.env.filters["localtime"] = localtime
+templates.env.filters["nomor"] = nomor_tampil
+templates.env.filters["nomor_samaran"] = nomor_samaran
+templates.env.filters["perangkat"] = label_perangkat
 
 
 def is_htmx(request: Request) -> bool:

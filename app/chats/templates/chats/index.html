@@ -1,7 +1,19 @@
 {% extends "layout.html" %}
 {% block title %}Live Chats — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
+{% block scripts %}<script defer src="{{ static_url('js/chats.js') }}"></script>{% endblock %}
 {% block page %}
-<h1 class="page-h">Live Chats</h1>
-<div class="card empty">Belum dibangun. Antrean prioritas: Perlu perhatian → Ditangani operator → Bot menangani; takeover & balas.<br>
-Acuan desain: <code>wireframe/prototype/live-chats.html</code>.</div>
+<div class="lc-app"><div class="lc-body">
+<section class="pane pane-list wide">
+  <div class="pane-pad row">
+    <input id="cari" class="search" type="search" name="q" value="{{ q }}" placeholder="Cari nomor WA..." autocomplete="off"
+           hx-get="/live-chats/daftar" hx-trigger="input changed delay:300ms, search" hx-target="#daftar" hx-swap="outerHTML">
+    <button type="button" class="chip on" id="tombol-suara" title="Bunyi notifikasi saat ada chat darurat">🔔 Suara</button>
+  </div>
+  {{ daftar|safe }}
+</section>
+{% if chat %}{{ chat|safe }}{% else %}
+<section class="pane pane-chat" id="chat-pane"><p class="empty pane-kosong">Pilih percakapan di sebelah kiri.</p></section>
+{% endif %}
+</div></div>
 {% endblock %}

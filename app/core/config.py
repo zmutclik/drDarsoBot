@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     GOWA_TIMEOUT: float = 5.0
     RATE_LIMIT_PER_MENIT: int = 10       # pesan masuk per nomor per menit; lebihnya diabaikan
     BLOCKED_NUMBERS: str = ""            # dipisah koma, mis. 6281234567890,6289876543210
+    DEVICE_LABELS: str = ""              # device_id:Label dipisah koma, mis. info:Info Publik,igd:Hotline IGD
+    TAKEOVER_TIMEOUT_MENIT: int = 30     # takeover lepas otomatis setelah operator diam selama ini
 
     # --- Bot (drDarsoBot_context.md §5, §6, §12) ---
     LLM_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai/"   # API kompatibel OpenAI
@@ -58,6 +60,11 @@ class Settings(BaseSettings):
     @property
     def kata_kunci_darurat(self) -> list[str]:
         return [k.strip() for k in self.KATA_KUNCI_DARURAT.split(",") if k.strip()]
+
+    @property
+    def device_labels(self) -> dict[str, str]:
+        pasangan = (x.split(":", 1) for x in self.DEVICE_LABELS.split(",") if ":" in x)
+        return {k.strip(): v.strip() for k, v in pasangan if k.strip() and v.strip()}
 
     @property
     def blocked_numbers(self) -> frozenset[str]:
