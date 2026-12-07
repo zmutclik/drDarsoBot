@@ -23,7 +23,7 @@
   `drdarsobot-gowa`, port 3001, network host, webhook → 127.0.0.1:8037; kredensial `GOWA_BASIC_AUTH` di `.env`)
 
 ## Status
-- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**, **Prompt & Info RS**, **Perangkat**. Sisanya placeholder.
+- Kerangka 7 menu admin console (`app/<menu>/`); yang sudah berisi fitur: **Live Chats**, **Coba Bot**, **Prompt & Info RS**, **Perangkat**, **Log**. Sisanya placeholder.
 - Tahap 1 selesai (2026-12-05): `POST /api/webhook/gowa` (domain `app/webhook/`) → HMAC raw body, filter (event
   selain `message`, `is_from_me`, grup/status/saluran, non-teks), nomor diblokir, rate limit per nomor (dihitung di DB),
   dedup `(device_id, wa_message_id)` → tabel `percakapan` + job `webhook.balas_pesan` (outbox, addon jobs) → worker
@@ -54,7 +54,10 @@
   terhubung), QR via `GET /devices/{id}/login` (gambar di-proxy `/perangkat/qr/<nama>`), logout `POST
   /devices/{id}/logout`, tambah `POST /devices {"device_id"}`. Tabel `device_events`; maintenance
   `pantau_perangkat` (ctx maintenance kini punya `http`) mencatat perubahan status ±60 dtk.
-- Berikutnya: Dashboard, Log, Pengguna.
+- Log selesai (2026-12-07, `app/logs/`): tab Log Pesan (filter tanggal lokal/perangkat/status/tool, termasuk
+  "filter darurat" & "tanpa tool" via JSON_CONTAINS; 50 baris/halaman, offset) & Log Aktivitas; hanya baca. Login
+  kini dicatat (`auth/service.login`, detail IP). Maintenance `hapus_log_lama` sesuai `LOG_RETENSI_HARI` (0 = simpan).
+- Berikutnya: Dashboard, Pengguna.
 - `prompts/` dan `kb/` diedit dari web: di production perlu volume (Dockerfile belum menyalinnya).
 - Container GOWA `whatsapp` (port 3000) di host dev **dipakai klien lain** (perangkat `wagw-*`): jangan ubah
   konfigurasinya tanpa izin user. GOWA dev drDarsoBot = `drdarsobot-gowa` (profile `gowa`); production belum ada di `docker-compose.yml`.

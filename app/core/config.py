@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_PER_MENIT: int = 10       # pesan masuk per nomor per menit; lebihnya diabaikan
     BLOCKED_NUMBERS: str = ""            # dipisah koma, mis. 6281234567890,6289876543210
     DEVICE_LABELS: str = ""              # device_id:Label dipisah koma, mis. info:Info Publik,igd:Hotline IGD
+    LOG_RETENSI_HARI: int = 0              # message_log & activity_log; 0 = tidak pernah dihapus
     TAKEOVER_TIMEOUT_MENIT: int = 30     # takeover lepas otomatis setelah operator diam selama ini
 
     # --- Bot (drDarsoBot_context.md §5, §6, §12) ---

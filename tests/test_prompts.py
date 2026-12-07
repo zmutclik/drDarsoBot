@@ -62,7 +62,7 @@ async def test_simpan_membuat_cadangan_dan_berlaku_untuk_bot(client, berkas):
     assert re.fullmatch(r"system\.\d{8}-\d{6}\.bak", bak.name) and bak.read_text(encoding="utf-8") == SYSTEM
     async with async_session_factory() as db:
         r = await db.scalar(select(RiwayatBerkas))
-        log = await db.scalar(select(ActivityLog))
+        log = await db.scalar(select(ActivityLog).where(ActivityLog.aksi != "login"))
     assert (r.berkas, r.aksi, r.cadangan) == ("system", "simpan", bak.name)
     assert log.aksi == "simpan_berkas" and bak.name in log.detail
 
@@ -113,7 +113,7 @@ async def test_lihat_dan_pulihkan_cadangan(client, berkas):
     assert sorted(b.read_text(encoding="utf-8") for b in kb.parent.glob("*.bak")) == [
         "## Profil\n\nRS baru.\n\n## Parkir\n\nLuas.\n", KB]                  # isi sebelum pulihkan dicadangkan
     async with async_session_factory() as db:
-        aksi = list(await db.scalars(select(ActivityLog.aksi).order_by(ActivityLog.id)))
+        aksi = list(await db.scalars(select(ActivityLog.aksi).where(ActivityLog.aksi != "login").order_by(ActivityLog.id)))
     assert aksi == ["simpan_berkas", "pulihkan_berkas"]
 
 

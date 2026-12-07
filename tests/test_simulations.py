@@ -116,7 +116,7 @@ async def test_inspektur_dan_jadikan_kasus_uji(client, llm):
     assert kasus[0]["riwayat"] == [{"role": "user", "teks": "halo"}, {"role": "assistant", "teks": "Jadwal poli anak?"}]
     assert kasus[0]["tools_diharapkan"] == [{"nama": "get_ketersediaan_kamar", "argumen": {"kelas_kamar": "VIP"}}]
     async with async_session_factory() as db:
-        assert await db.scalar(select(ActivityLog.aksi)) == "kasus_uji"
+        assert await db.scalar(select(ActivityLog.aksi).where(ActivityLog.aksi != "login")) == "kasus_uji"
 
 
 async def test_proses_bukan_simulasi_404(client, llm):

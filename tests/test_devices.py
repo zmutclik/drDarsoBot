@@ -138,7 +138,7 @@ async def test_putuskan(client, gowa):
     [e] = await events()
     assert (e.event, e.keterangan) == ("terputus", "Diputuskan dari web")
     async with async_session_factory() as db:
-        assert await db.scalar(select(ActivityLog.aksi)) == "putuskan_perangkat"
+        assert await db.scalar(select(ActivityLog.aksi).where(ActivityLog.aksi != "login")) == "putuskan_perangkat"
 
 
 async def test_tambah_perangkat(client, gowa):

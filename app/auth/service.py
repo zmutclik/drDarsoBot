@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.auth.models import ROLES, LoginFailure, User, UserSession
 from app.core.config import settings
+from app.logs.service import catat
 from app.core.database import db_now_plus
 
 _hasher = PasswordHasher()
@@ -96,7 +97,7 @@ async def login(db: AsyncSession, username: str, password: str, ip: str) -> str 
     # Batas per IP yang lebih longgar menahan tebakan banyak username dari satu IP.
     # Dicatat per user_id hasil lookup, bukan teks username: varian yang dianggap sama oleh collation
     # (Alice/alice) tetap satu hitungan, dan teks yang diketik (bisa saja password) tidak tersimpan.
-    ip = rate_limit_key(ip)
+    ip_asli, ip = ip, rate_limit_key(ip)
     async with db.begin():
         user = await db.scalar(select(User).where(User.username == username))
         db.add(LoginFailure(user_id=user.id if user else None, ip=ip))
@@ -123,6 +124,7 @@ async def login(db: AsyncSession, username: str, password: str, ip: str) -> str 
             id=hash_token(raw_sid), user_id=user.id, role=user.role,
             expires_at=db_now_plus(settings.SESSION_TTL),
         ))
+        catat(db, user.id, "login", f"dari {ip_asli}")
     return raw_sid
 
 

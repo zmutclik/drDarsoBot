@@ -1,7 +1,59 @@
 {% extends "layout.html" %}
 {% block title %}Log — drDarsoBot{% endblock %}
+{% block page_class %}full{% endblock %}
 {% block page %}
-<h1 class="page-h">Log</h1>
-<div class="card empty">Belum dibangun. Log Pesan & Log Aktivitas (hanya baca).<br>
-Acuan desain: <code>wireframe/prototype/log.html</code>.</div>
+<div class="lg-app"><div class="lg-body">
+<main class="lg-main" id="log">
+  <div class="ltabs">
+    <a href="/log" class="{{ 'on' if tab == 'pesan' }}">Log Pesan <span class="cnt">{{ jumlah_pesan }}</span></a>
+    <a href="/log?tab=aktivitas" class="{{ 'on' if tab == 'aktivitas' }}">Log Aktivitas <span class="cnt">{{ jumlah_aktivitas }}</span></a>
+    <span class="push readonly small">🔒 hanya baca · {{ ("retensi %d hari" % retensi) if retensi > 0 else "disimpan tanpa batas waktu" }}</span>
+  </div>
+  <div class="lp">
+  {%- if tab == "pesan" %}
+    <form class="filters" hx-get="/log" hx-trigger="change" hx-target="#log" hx-select="#log" hx-swap="outerHTML" hx-push-url="true">
+      <input type="date" class="inp" name="tanggal" value="{{ q.tanggal }}" aria-label="Tanggal">
+      <select class="inp" name="perangkat" aria-label="Perangkat"><option value="">Semua perangkat</option>
+        {%- for d in semua_perangkat %}<option value="{{ d }}"{% if d == q.perangkat %} selected{% endif %}>{{ "Simulasi (Coba Bot)" if d == "simulasi" else d|perangkat }}</option>{% endfor %}</select>
+      <select class="inp" name="status" aria-label="Status"><option value="">Semua status</option>
+        {%- for s, l in [("ok", "OK"), ("error", "Error"), ("cache", "Cache")] %}<option value="{{ s }}"{% if s == q.status %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <select class="inp" name="tool" aria-label="Tool"><option value="">Semua tool</option>
+        {%- for t in semua_tool %}<option value="{{ t }}"{% if t == q.tool %} selected{% endif %}>{{ t }}</option>{% endfor %}
+        {%- for k, l in tool_khusus.items() %}<option value="{{ k }}"{% if k == q.tool %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      {%- if q.tanggal or q.perangkat or q.status or q.tool %}<a href="/log" class="btn sm ghost">Hapus filter</a>{% endif %}
+    </form>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Waktu</th><th>Perangkat</th><th>Nomor</th><th>Pesan</th><th>Tool</th><th>Status</th><th>Latency</th></tr></thead><tbody>
+    {%- for r in hasil.baris %}
+      <tr><td class="mono">{{ r.created_at|localtime("%d/%m %H:%M") }}</td>
+        <td>{{ "Simulasi" if r.device_id == "simulasi" else r.device_id|perangkat }}</td>
+        <td class="mono muted">#{{ r.nomor_wa_hash[:4] }}</td>
+        <td class="ell" title="{{ r.pesan }}">{{ r.pesan }}</td>
+        <td class="mono small">{{ tampil_tool(r.tools, r.darurat) }}</td>
+        <td>{% if r.status == "ok" %}<span class="st ok">OK</span>{% elif r.status == "cache" %}<span class="st warn">Cache</span>{% else %}<span class="st err" title="{{ r.sumber_error or '' }}">Error{% if r.sumber_error %} · {{ r.sumber_error|upper }}{% endif %}</span>{% endif %}</td>
+        <td class="nowrap">{{ "%.1f"|format(r.latency_ms / 1000) | replace(".", ",") }} dtk</td></tr>
+    {%- else %}
+      <tr><td colspan="7" class="empty">Tidak ada pesan{% if q.tanggal or q.perangkat or q.status or q.tool %} yang cocok dengan filter{% endif %}.</td></tr>
+    {%- endfor %}
+    </tbody></table></div>
+  {%- else %}
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr></thead><tbody>
+    {%- for a, nama in hasil.baris %}
+      <tr><td class="mono nowrap">{{ a.created_at|localtime("%d/%m %H:%M") }}</td><td>{{ nama or "—" }}</td>
+        <td class="nowrap"><b>{{ label_aksi.get(a.aksi, a.aksi) }}</b></td><td>{{ a.detail }}</td></tr>
+    {%- else %}
+      <tr><td colspan="4" class="empty">Belum ada aktivitas.</td></tr>
+    {%- endfor %}
+    </tbody></table></div>
+  {%- endif %}
+    <div class="pager small"><span>Menampilkan {{ hasil.dari }}–{{ hasil.sampai }} dari {{ hasil.total }}</span><span class="push"></span>
+    {%- set dasar = dict(q, tab=tab) %}
+    {%- if hasil.halaman > 1 %}<a href="/log?{{ dict(dasar, hal=hasil.halaman - 1)|urlencode }}" class="btn sm ghost" aria-label="Sebelumnya">‹</a>{% endif %}
+    {%- for n in hasil.nomor_halaman() %}
+      {%- if n is none %}<span class="muted">…</span>{% elif n == hasil.halaman %}<span class="btn sm" aria-current="page">{{ n }}</span>{% else %}<a href="/log?{{ dict(dasar, hal=n)|urlencode }}" class="btn sm ghost">{{ n }}</a>{% endif %}
+    {%- endfor %}
+    {%- if hasil.halaman < hasil.jumlah_halaman %}<a href="/log?{{ dict(dasar, hal=hasil.halaman + 1)|urlencode }}" class="btn sm ghost" aria-label="Berikutnya">›</a>{% endif %}
+    </div>
+  </div>
+</main>
+</div></div>
 {% endblock %}

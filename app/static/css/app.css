@@ -344,6 +344,10 @@ body > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pakai-kode > summary { cursor: pointer; color: var(--text-2); }
 .pakai-kode form { flex-wrap: wrap; margin-top: 8px; }
 .kode-pairing { padding: 14px 18px; border: 1px dashed var(--accent); border-radius: 4px; font-family: "IBM Plex Mono", monospace; font-size: 30px; font-weight: 600; letter-spacing: 3px; color: var(--accent); user-select: all; white-space: nowrap; }
+.ltabs a { padding: 12px 14px 10px; color: var(--text-2); border-bottom: 2px solid transparent; text-decoration: none; }
+.ltabs a.on { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+.page.full > .lg-app { flex: 1; min-height: 0; }
+.nowrap { white-space: nowrap; }
 .page.full { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .page-h { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0 0 16px; }
 .empty { color: var(--muted); }

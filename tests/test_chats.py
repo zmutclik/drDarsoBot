@@ -107,7 +107,7 @@ async def test_ambil_alih_menyelesaikan_perhatian_dan_dicatat(client, gowa):
     await client.post("/live-chats/ambil-alih", data=form(), headers=htmx_headers(csrf))
     async with async_session_factory() as db:
         p = await db.scalar(select(Perhatian))
-        log = await db.scalar(select(ActivityLog))
+        log = await db.scalar(select(ActivityLog).where(ActivityLog.aksi != "login"))
     assert p.dicek_at is not None and p.dicek_oleh is not None
     assert (log.aksi, log.detail) == ("takeover", "0813-****-7790 · Info Publik")
 
@@ -186,7 +186,7 @@ async def test_tandai_sudah_dicek(client, gowa):
     assert resp.status_code == 200 and "Tandai sudah dicek" not in resp.text
     async with async_session_factory() as db:
         [r] = await service.daftar(db)
-        aksi = await db.scalar(select(ActivityLog.aksi))
+        aksi = await db.scalar(select(ActivityLog.aksi).where(ActivityLog.aksi != "login"))
     assert r.kelompok == "bot" and aksi == "tandai_dicek"
 
 
