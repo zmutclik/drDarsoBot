@@ -23,6 +23,11 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+def nama_tampil():
+    """Nama untuk tampilan (bar atas, log, riwayat): nama lengkap, atau username bila nama kosong."""
+    return func.coalesce(func.nullif(User.nama, ""), User.username)
+
+
 class UserSession(Base):
     """Session login. PK = SHA-256 dari session ID di cookie (nilai asli tidak disimpan)."""
 

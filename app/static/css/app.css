@@ -359,6 +359,7 @@ body > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .bcol.today .bar-r { fill: var(--accent); }
 svg.htrack { display: block; width: 100%; height: 10px; }
 .hfill-r { fill: var(--accent); }
+.form-sempit { max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
 .page.full { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .page-h { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0 0 16px; }
 .empty { color: var(--muted); }

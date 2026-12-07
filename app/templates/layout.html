@@ -12,7 +12,7 @@
     <a href="{{ path }}"{% if request.url.path.startswith(path) %} class="on" aria-current="page"{% endif %}>{{ label }}</a>
     {%- endfor %}
   </nav>
-  <span class="px-user">{{ user.username if user else "" }}</span>
+  <span class="px-user"{% if user %} title="{{ user.username }}"{% endif %}>{{ (user.nama or user.username) if user else "" }}</span>
   <a href="/akun/password">Ganti Password</a>
   <form method="post" action="/logout">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

@@ -44,5 +44,5 @@ async def test_topbar_shows_username(client):
     await make_user("sari")
     await login(client, "sari")
     page = (await client.get("/dashboard")).text
-    assert '<span class="px-user">sari</span>' in page
+    assert '<span class="px-user" title="sari">sari</span>' in page
     assert (await client.get("/akun/password")).status_code == 200

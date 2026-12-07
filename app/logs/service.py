@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import User
+from app.auth.models import User, nama_tampil
 from app.bot.models import MessageLog
 from app.bot.tools import definisi
 from app.core.config import settings
@@ -23,6 +23,9 @@ LABEL_AKSI = {
     "tandai_dicek": "Tandai dicek", "simpan_berkas": "Simpan berkas", "pulihkan_berkas": "Pulihkan berkas",
     "kasus_uji": "Jadikan kasus uji", "tambah_perangkat": "Tambah perangkat",
     "hubungkan_perangkat": "Hubungkan perangkat", "putuskan_perangkat": "Putuskan perangkat",
+    "tambah_pengguna": "Tambah pengguna", "reset_password": "Reset password",
+    "nonaktifkan_pengguna": "Nonaktifkan pengguna", "aktifkan_pengguna": "Aktifkan pengguna",
+    "ganti_password": "Ganti password",
 }
 
 
@@ -115,7 +118,7 @@ async def log_aktivitas(db: AsyncSession, halaman: int = 1) -> Halaman:
     total = await db.scalar(select(func.count()).select_from(ActivityLog)) or 0
     halaman = _halaman(halaman, total)
     baris = list(await db.execute(
-        select(ActivityLog, User.username).outerjoin(User, User.id == ActivityLog.user_id)
+        select(ActivityLog, nama_tampil()).outerjoin(User, User.id == ActivityLog.user_id)
         .order_by(ActivityLog.id.desc()).limit(PER_HALAMAN).offset((halaman - 1) * PER_HALAMAN)))
     return Halaman(baris=baris, total=total, halaman=halaman)
 

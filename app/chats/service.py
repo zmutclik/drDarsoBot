@@ -10,7 +10,7 @@ from sqlalchemy import and_, func, literal_column, select, tuple_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import User
+from app.auth.models import User, nama_tampil
 from app.bot.models import MessageLog
 from app.core.config import settings
 from app.core.database import db_now_plus, db_time_plus
@@ -111,7 +111,7 @@ async def daftar(db: AsyncSession, cari: str = "") -> list[Ringkasan]:
         hasil[(p.device_id, p.nomor_wa)].perhatian.append(p)
 
     for t, nama in await db.execute(
-        select(Takeover, User.username).outerjoin(User, User.id == Takeover.user_id)
+        select(Takeover, nama_tampil()).outerjoin(User, User.id == Takeover.user_id)
         .where(tuple_(Takeover.device_id, Takeover.nomor_wa).in_(pasangan), takeover_aktif())
     ):
         hasil[(t.device_id, t.nomor_wa)].takeover, hasil[(t.device_id, t.nomor_wa)].operator = t, nama
@@ -158,7 +158,7 @@ async def detail(db: AsyncSession, device_id: str, nomor_wa: str) -> Detail:
     baris.sort(key=lambda b: (b.waktu, b.sistem is None))
 
     aktif = (await db.execute(
-        select(Takeover, User.username, func.timestampdiff(
+        select(Takeover, nama_tampil(), func.timestampdiff(
             literal_column("SECOND"), func.now(), db_time_plus(Takeover.aktivitas_terakhir, batas)))
         .outerjoin(User, User.id == Takeover.user_id)
         .where(_percakapan(Takeover, device_id, nomor_wa), takeover_aktif())
@@ -195,7 +195,7 @@ async def ambil_alih(db: AsyncSession, user_id: int, device_id: str, nomor_wa: s
                 raise TidakDitemukan
             await _tutup_kedaluwarsa(db, device_id, nomor_wa)
             ada = (await db.execute(
-                select(Takeover, User.username).outerjoin(User, User.id == Takeover.user_id)
+                select(Takeover, nama_tampil()).outerjoin(User, User.id == Takeover.user_id)
                 .where(_percakapan(Takeover, device_id, nomor_wa), Takeover.aktif.is_(True)).with_for_update()
             )).one_or_none()
             if ada:

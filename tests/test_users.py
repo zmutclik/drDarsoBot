@@ -132,3 +132,49 @@ async def test_pengguna_tidak_ada_404(client):
     assert (await client.get("/pengguna/999999/reset", headers=htmx_headers())).status_code == 404
     resp = await client.post("/pengguna/999999/aktif", data={"aktif": "false"}, headers=htmx_headers(csrf))
     assert resp.status_code == 404
+
+
+async def ganti(client, csrf, lama, baru, ulangi=None):
+    return await client.post("/akun/password", data={"csrf_token": csrf, "lama": lama, "password": baru,
+                                                      "ulangi": baru if ulangi is None else ulangi})
+
+
+async def test_ganti_password_sendiri(client):
+    csrf = await masuk(client)
+    assert 'name="lama"' in (await client.get("/akun/password")).text
+    resp = await ganti(client, csrf, "salah-password", "baru-123456")
+    assert resp.status_code == 422 and "Password saat ini salah" in resp.text
+    resp = await ganti(client, csrf, "s3cret-pass", "baru-123456", "lain-123456")
+    assert resp.status_code == 422 and "tidak sama" in resp.text
+    resp = await ganti(client, csrf, "s3cret-pass", "s3cret-pass")
+    assert resp.status_code == 422 and "berbeda" in resp.text
+
+    lain = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+    await login(lain, "sari")                                       # sesi di perangkat lain
+    resp = await ganti(client, csrf, "s3cret-pass", "baru-123456")
+    assert resp.status_code == 200 and "berhasil diganti" in resp.text
+    assert (await client.get("/akun/password")).status_code == 200          # sesi ini tetap login (cookie baru)
+    assert (await lain.get("/akun/password", follow_redirects=False)).status_code in (303, 401)   # sesi lain dicabut
+    await lain.aclose()
+    assert (await coba_login("sari", "baru-123456")).status_code == 303
+    assert "ganti_password" in await aksi()
+
+
+async def test_ganti_password_tebakan_berulang_dikunci(client):
+    csrf = await masuk(client)
+    for _ in range(settings.LOGIN_MAX_FAILURES):
+        assert (await ganti(client, csrf, "tebak-salah", "baru-123456")).status_code == 422
+    resp = await ganti(client, csrf, "tebak-salah", "baru-123456")
+    assert resp.status_code == 303 and resp.headers["location"] == "/login"
+    assert (await client.get("/akun/password", follow_redirects=False)).status_code in (303, 401)
+
+
+async def test_bar_atas_menampilkan_nama(client):
+    csrf = await masuk(client)
+    assert '<span class="px-user" title="sari">sari</span>' in (await client.get("/pengguna")).text   # nama kosong
+    data = {"nama": "Dewi Lestari", "username": "dewi", "password": "rahasia-123", "ulangi": "rahasia-123"}
+    await client.post("/pengguna/tambah", data=data, headers=htmx_headers(csrf))
+    await login(client, "dewi", "rahasia-123")
+    t = (await client.get("/log?tab=aktivitas")).text
+    assert '<span class="px-user" title="dewi">Dewi Lestari</span>' in t
+    assert "<td>Dewi Lestari</td>" in t                                  # kolom Pengguna di Log Aktivitas

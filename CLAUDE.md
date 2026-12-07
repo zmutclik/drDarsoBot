@@ -60,6 +60,8 @@
 - Pengguna selesai (2026-12-07, `app/users/`): tambah (modal tanpa JS: checkbox `.tg`), reset password (cabut sesi,
   buka kunci; reset akun sendiri → /login), nonaktifkan/aktifkan (cabut sesi; login nonaktif → 403 hanya setelah
   password benar; `get_current_user` juga menolak user nonaktif). Tanpa hapus. CLI `create-user --nama`.
+  `/akun/password` (ganti password sendiri): password lama salah dihitung ke `login_failures`; lewat batas → sesi
+  dicabut. Sukses → semua sesi dicabut lalu sesi baru dibuat untuk browser ini.
 - Dashboard selesai (2026-12-07, `app/dashboard/`): dihitung dari tabel yang ada (simulasi tidak dihitung), batas hari
   = `DISPLAY_TIMEZONE`; "Hari ini" dibandingkan dengan hari yang sama minggu lalu s/d jam yang sama. Grafik = SVG
   (CSP melarang `style` inline). Indeks baru `ix_percakapan_waktu`. Polling htmx tiap 30 dtk (`hx-select`).

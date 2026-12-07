@@ -11,7 +11,7 @@ import httpx
 from sqlalchemy import case, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import User
+from app.auth.models import User, nama_tampil
 from app.bot.models import MessageLog
 from app.bot.tools import HARI
 from app.core.config import settings
@@ -142,7 +142,7 @@ async def ringkasan(db: AsyncSession, rentang: str, device_id: str = "") -> Ring
         .group_by(MessageLog.sumber_error).order_by(func.count().desc()))}
 
     r.takeover = list(await db.scalars(
-        select(func.coalesce(func.nullif(User.nama, ""), User.username)).select_from(Takeover)
+        select(nama_tampil()).select_from(Takeover)
         .join(User, User.id == Takeover.user_id).where(takeover_aktif(), *(
             [Takeover.device_id == device_id] if device_id else [])).order_by(Takeover.mulai)))
 

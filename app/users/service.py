@@ -113,3 +113,34 @@ async def atur_aktif(db: AsyncSession, admin_id: int, user_id: int, aktif: bool)
 
 async def ambil(db: AsyncSession, user_id: int) -> User:
     return await _ambil(db, user_id)
+
+
+class PasswordLamaSalah(TidakValid):
+    pass
+
+
+async def ganti_password_sendiri(db: AsyncSession, user_id: int, ip: str, lama: str, baru: str, ulangi: str) -> None:
+    """Ganti password akun sendiri (/akun/password). Password lama salah dihitung sebagai gagal login
+    (login_failures per user+IP), sehingga form ini tidak bisa dipakai menebak password dari sesi yang dicuri.
+    Semua session dicabut (change_password); pemanggil membuat session baru."""
+    async with db.begin():
+        user = await db.get(User, user_id)
+    if user is None:
+        raise LookupError
+    if not await auth.verify_password(user.password_hash, lama):
+        ip = auth.rate_limit_key(ip)
+        async with db.begin():
+            db.add(LoginFailure(user_id=user.id, ip=ip))
+        async with db.begin():
+            gagal = await db.scalar(select(func.count()).select_from(LoginFailure).where(
+                LoginFailure.user_id == user.id, LoginFailure.ip == ip,
+                LoginFailure.created_at > db_now_plus(-settings.LOGIN_FAILURE_WINDOW)))
+        if gagal > settings.LOGIN_MAX_FAILURES:
+            raise auth.TooManyAttempts
+        raise PasswordLamaSalah("Password saat ini salah.", "lama")
+    _cek_password(baru, ulangi)
+    if baru == lama:
+        raise TidakValid("Password baru harus berbeda dari password saat ini.", "password")
+    await auth.change_password(db, user.id, baru)
+    async with db.begin():
+        catat(db, user.id, "ganti_password", "password akun sendiri")

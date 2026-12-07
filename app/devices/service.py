@@ -13,7 +13,7 @@ import httpx
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import User
+from app.auth.models import User, nama_tampil
 from app.core.config import settings
 from app.core.database import db_now_plus
 from app.core.format import label_perangkat
@@ -102,7 +102,7 @@ async def statistik(db: AsyncSession, device_id: str) -> Statistik:
         DeviceEvent.device_id == device_id, DeviceEvent.event == "terputus",
         DeviceEvent.created_at > db_now_plus(-7 * 86400)))
     riwayat = list(await db.execute(
-        select(DeviceEvent, User.username).outerjoin(User, User.id == DeviceEvent.user_id)
+        select(DeviceEvent, nama_tampil()).outerjoin(User, User.id == DeviceEvent.user_id)
         .where(DeviceEvent.device_id == device_id).order_by(DeviceEvent.id.desc()).limit(MAKS_RIWAYAT)))
     return Statistik(pesan_hari_ini=int(hari_ini or 0), pesan_terakhir=terakhir, terputus_7_hari=terputus or 0,
                      riwayat=[(e, nama) for e, nama in riwayat])

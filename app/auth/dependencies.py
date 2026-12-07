@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy import func, select, update
 
-from app.auth.models import User, UserSession
+from app.auth.models import User, UserSession, nama_tampil
 from app.auth.service import hash_token
 from app.core.config import settings
 from app.core.database import async_session_factory, db_now_plus, db_time_plus
@@ -19,7 +19,8 @@ class CurrentUser:
     id: int
     role: str
     sid: str           # hash session ID
-    username: str = ""   # untuk tampilan (bar atas), ikut query session tanpa query tambahan
+    username: str = ""
+    nama: str = ""       # untuk tampilan (bar atas): nama lengkap atau username; ikut query session
 
 
 def csrf_token_for(sid: str) -> str:
@@ -40,6 +41,7 @@ async def get_current_user(request: Request) -> CurrentUser:
                 UserSession.user_id,
                 UserSession.role,
                 User.username,
+                nama_tampil().label("nama"),
                 (UserSession.last_seen_at < db_now_plus(-TOUCH_INTERVAL)).label("stale"),
             ).join(User, User.id == UserSession.user_id)
             .where(UserSession.id == sid, UserSession.expires_at > func.now(),
@@ -59,7 +61,7 @@ async def get_current_user(request: Request) -> CurrentUser:
             )
 
     request.state.csrf_token = csrf_token_for(sid)
-    return CurrentUser(id=row.user_id, role=row.role, sid=sid, username=row.username)
+    return CurrentUser(id=row.user_id, role=row.role, sid=sid, username=row.username, nama=row.nama)
 
 
 CurrentUserDep = Annotated[CurrentUser, Depends(get_current_user)]

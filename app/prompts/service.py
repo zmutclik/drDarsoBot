@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.models import User
+from app.auth.models import User, nama_tampil
 from app.bot.berkas import parse_kb
 from app.core.config import settings
 from app.logs.service import catat
@@ -166,7 +166,7 @@ async def keadaan(db: AsyncSession, berkas: str) -> Keadaan:
     p = path(berkas)
     isi = baca(berkas)
     rows = list(await db.execute(
-        select(RiwayatBerkas, User.username).outerjoin(User, User.id == RiwayatBerkas.user_id)
+        select(RiwayatBerkas, nama_tampil()).outerjoin(User, User.id == RiwayatBerkas.user_id)
         .where(RiwayatBerkas.berkas == berkas).order_by(RiwayatBerkas.id.desc()).limit(200)
     ))
     cadangan = [(r, nama) for r, nama in rows if r.cadangan and (p.parent / r.cadangan).is_file()]
