@@ -1,0 +1,23 @@
+{
+  "jadwal": [
+    {"dokter": "dr. Andi Pratama, Sp.A", "poli": "Anak", "hari": "Senin", "jam": "08:00-12:00"},
+    {"dokter": "dr. Andi Pratama, Sp.A", "poli": "Anak", "hari": "Rabu", "jam": "08:00-12:00"},
+    {"dokter": "dr. Rina Kusuma, Sp.A", "poli": "Anak", "hari": "Kamis", "jam": "09:00-13:00"},
+    {"dokter": "dr. Budi Santoso, Sp.PD", "poli": "Penyakit Dalam", "hari": "Senin", "jam": "08:00-11:00"},
+    {"dokter": "dr. Budi Santoso, Sp.PD", "poli": "Penyakit Dalam", "hari": "Jumat", "jam": "07:30-10:00"},
+    {"dokter": "dr. Sari Wulandari, Sp.OG", "poli": "Kandungan", "hari": "Selasa", "jam": "08:00-12:00"},
+    {"dokter": "dr. Sari Wulandari, Sp.OG", "poli": "Kandungan", "hari": "Sabtu", "jam": "08:00-10:30"},
+    {"dokter": "dr. Hendra Wijaya, Sp.B", "poli": "Bedah", "hari": "Rabu", "jam": "10:00-13:00"},
+    {"dokter": "dr. Dewi Lestari, Sp.N", "poli": "Saraf", "hari": "Kamis", "jam": "08:00-11:00"},
+    {"dokter": "drg. Agus Riyanto", "poli": "Gigi", "hari": "Selasa", "jam": "08:00-12:00"},
+    {"dokter": "dr. Maya Anggraini, Sp.M", "poli": "Mata", "hari": "Jumat", "jam": "08:00-10:00"}
+  ],
+  "kamar": [
+    {"kelas": "VIP", "ruang": "Ruang Wijaya Kusuma", "tersedia": 2, "total": 6},
+    {"kelas": "Kelas 1", "ruang": "Ruang Melati", "tersedia": 0, "total": 10},
+    {"kelas": "Kelas 2", "ruang": "Ruang Mawar", "tersedia": 4, "total": 16},
+    {"kelas": "Kelas 3", "ruang": "Ruang Anggrek", "tersedia": 7, "total": 24},
+    {"kelas": "Kelas 3", "ruang": "Ruang Anak (Dahlia)", "tersedia": 3, "total": 12},
+    {"kelas": "ICU", "ruang": "ICU", "tersedia": 1, "total": 6}
+  ]
+}
