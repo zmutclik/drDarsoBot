@@ -1,0 +1,103 @@
+<main class="db-main scroll" id="dash">
+  <form class="toolbar">
+    <div class="seg" role="radiogroup" aria-label="Rentang waktu">
+      <input type="radio" name="rentang" id="rentang-hari" value="hari" hidden><label for="rentang-hari">Hari ini</label>
+      <input type="radio" name="rentang" id="rentang-7" value="7" hidden><label for="rentang-7">7 hari</label>
+      <input type="radio" name="rentang" id="rentang-30" value="30" checked hidden><label for="rentang-30">30 hari</label>
+    </div>
+    <select class="sel inp" name="perangkat" aria-label="Perangkat"><option value="">Semua perangkat</option><option value="igd">Hotline IGD</option><option value="info">Info Publik</option><option value="poli" selected>CS Poli</option></select>
+    <span class="muted small push">Diperbarui 19:44 · otomatis tiap 30 dtk</span>
+  </form>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-l">Pesan masuk</div><div class="stat-v">769</div>
+      <div class="stat-s">+9% vs 30 hari sebelumnya</div></div>
+    <div class="stat"><div class="stat-l">Dijawab bot</div><div class="stat-v">738</div><div class="stat-s">96,0%</div></div>
+    <div class="stat"><div class="stat-l">Dibalas operator</div><div class="stat-v">30</div><div class="stat-s">&nbsp;</div></div>
+    <div class="stat"><div class="stat-l">Takeover aktif</div><div class="stat-v">2</div>
+      <div class="stat-s ell">Budi Prasetyo, Sari Handayani</div></div>
+    <div class="stat bad"><div class="stat-l">Error</div><div class="stat-v">13</div>
+      <div class="stat-s">12 SIMRS · 1 LLM</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h">Pesan masuk per hari</div>
+      <div class="bars">
+        <div class="bcol"><span class="bval">17</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="56.41025641025641" width="10" height="43.58974358974359"/></svg>
+          <span class="blab">Rab</span></div>
+        <div class="bcol"><span class="bval">20</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="48.717948717948715" width="10" height="51.282051282051285"/></svg>
+          <span class="blab">Kam</span></div>
+        <div class="bcol"><span class="bval">39</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="0.0" width="10" height="100.0"/></svg>
+          <span class="blab">Jum</span></div>
+        <div class="bcol"><span class="bval">23</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="41.02564102564103" width="10" height="58.97435897435897"/></svg>
+          <span class="blab">Sab</span></div>
+        <div class="bcol"><span class="bval">14</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="64.1025641025641" width="10" height="35.8974358974359"/></svg>
+          <span class="blab">Min</span></div>
+        <div class="bcol"><span class="bval">28</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="28.205128205128204" width="10" height="71.7948717948718"/></svg>
+          <span class="blab">Sen</span></div>
+        <div class="bcol today"><span class="bval">29</span>
+          <svg class="bar-svg" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-r" x="0" y="25.641025641025635" width="10" height="74.35897435897436"/></svg>
+          <span class="blab">Sel</span></div>
+      </div></div>
+    <div class="card"><div class="card-h">Pemakaian tool (30 hari)</div>
+      <div class="hrow"><span class="hlab mono">get_jadwal_dokter</span>
+        <svg class="htrack" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hfill-r" width="100.0" height="10"/></svg>
+        <span class="hval">271</span></div>
+      <div class="hrow"><span class="hlab mono">get_ketersediaan_kamar</span>
+        <svg class="htrack" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hfill-r" width="53.874538745387454" height="10"/></svg>
+        <span class="hval">146</span></div>
+      <div class="hrow"><span class="hlab mono">get_info_rs</span>
+        <svg class="htrack" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hfill-r" width="46.125461254612546" height="10"/></svg>
+        <span class="hval">125</span></div>
+      <div class="hrow"><span class="hlab mono">tanpa tool</span>
+        <svg class="htrack" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hfill-r" width="67.15867158671587" height="10"/></svg>
+        <span class="hval">182</span></div>
+      <div class="hrow"><span class="hlab mono">filter darurat</span>
+        <svg class="htrack" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="hfill-r" width="5.166051660516605" height="10"/></svg>
+        <span class="hval">14</span></div>
+      <div class="kv"><span>Rata-rata latency</span><b>2,2 dtk</b></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h">Status perangkat</div>
+      <table class="tbl">
+        <tr><td><b>Info Publik</b><br><span class="muted small">0811-0000-0001</span></td>
+          <td><span class="dot ok"></span>Terhubung</td>
+          <td class="muted small">pesan terakhir 29/12 19:35</td><td></td></tr>
+        <tr><td><b>Hotline IGD</b><br><span class="muted small">0811-0000-0002</span></td>
+          <td><span class="dot ok"></span>Terhubung</td>
+          <td class="muted small">pesan terakhir 29/12 19:42</td><td></td></tr>
+        <tr><td><b>CS Poli</b><br><span class="muted small">0811-0000-0003</span></td>
+          <td><span class="dot bad"></span><b>Terputus</b></td>
+          <td class="muted small">terputus sejak 29/12 19:43</td>
+          <td class="act"><a href="perangkat-poli.html" class="btn sm primary">Hubungkan</a></td></tr>
+      </table>
+    </div>
+    <div class="card"><div class="card-h">Error terakhir <a href="log.html" class="push small">Lihat di Log →</a></div>
+      <table class="tbl">
+        <tr><td class="mono nowrap">29/12 08:29</td><td><span class="badge">SIMRS</span></td>
+          <td class="ell" title="SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar">SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar</td>
+          <td class="muted small nowrap">0812-****-9594</td></tr>
+        <tr><td class="mono nowrap">28/12 17:14</td><td><span class="badge">LLM</span></td>
+          <td class="ell" title="LLM menolak permintaan: HTTP 503">LLM menolak permintaan: HTTP 503</td>
+          <td class="muted small nowrap">0812-****-8589</td></tr>
+        <tr><td class="mono nowrap">28/12 14:30</td><td><span class="badge">SIMRS</span></td>
+          <td class="ell" title="SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar">SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar</td>
+          <td class="muted small nowrap">0812-****-4074</td></tr>
+        <tr><td class="mono nowrap">27/12 13:18</td><td><span class="badge">SIMRS</span></td>
+          <td class="ell" title="SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar">SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar</td>
+          <td class="muted small nowrap">0812-****-6162</td></tr>
+        <tr><td class="mono nowrap">16/12 10:10</td><td><span class="badge">SIMRS</span></td>
+          <td class="ell" title="SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar">SIMRS tidak dapat dihubungi: ReadTimeout · get_ketersediaan_kamar</td>
+          <td class="muted small nowrap">0812-****-4656</td></tr>
+      </table>
+    </div>
+  </div>
+</main>

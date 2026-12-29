@@ -1,33 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Perangkat — drDarsoBot</title>
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="prototype.css">
-</head>
-<body class="px" data-mode="clean">
-<header class="px-top"><div class="px-brand">drDarsoBot<small>Admin Console</small></div><nav><a href="dashboard.html" class="">Dashboard</a><a href="live-chats.html" class="">Live Chats</a><a href="prompt.html" class="">Prompt &amp; Info RS</a><a href="coba-bot.html" class="">Coba Bot</a><a href="perangkat.html" class="on">Perangkat</a><a href="log.html" class="">Log</a><a href="pengguna.html" class="">Pengguna</a></nav>
-  <span class="px-user">Sari</span><a href="#">Ganti Password</a><a href="index.html">Logout</a></header>
-<div class="px-main">
-  <div id="frame-opt4" class="px-frame clean"><div class="browser-content">
-<div class="pg-app">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<div class="pg-body">
-<aside class="dlist"><span class="wf-marker">1</span>
-  <a href="#" class="ditem"><span class="dot ok"></span><span><b>Info Publik</b><br><span class="small muted">0811-3500-0001</span></span></a><a href="#" class="ditem"><span class="dot ok"></span><span><b>Hotline IGD</b><br><span class="small muted">0811-3500-0002</span></span></a><a href="#" class="ditem sel"><span class="dot bad"></span><span><b>CS Poli</b><br><span class="small muted">0811-3500-0003</span></span></a>
-  <a href="#" class="ditem add">+ Tambah perangkat</a>
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <title>Perangkat — drDarsoBot</title>
+  <link rel="stylesheet" href="app.css?v=033c24da5293">
+
+
+  <script defer src="js/vendor/htmx.min.js?v=e209dda5c823"></script>
+  <script defer src="js/app.js?v=717683cafdf2"></script>
+
+  <script defer src="js/perangkat.js?v=c82f58db99af"></script>
+  <link rel="stylesheet" href="prototype.css?v=63b18c7e409f">
+  <script defer src="prototype.js?v=63b18c7e409f"></script>
+</head>
+<body class="">
+  <div id="toast" aria-live="polite"></div>
+  <main>
+<header class="px-top">
+  <a class="px-brand" href="dashboard.html">drDarsoBot<small>Admin Console</small></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="live-chats.html">Live Chats</a>
+    <a href="prompt.html">Prompt &amp; Info RS</a>
+    <a href="coba-bot.html">Coba Bot</a>
+    <a href="perangkat.html" class="on" aria-current="page">Perangkat</a>
+    <a href="log.html">Log</a>
+    <a href="pengguna.html">Pengguna</a>
+  </nav>
+  <span class="px-user" title="sari">Sari Handayani</span>
+  <a href="ganti-password.html">Ganti Password</a>
+  <form action="index.html">
+
+    <button type="submit" class="linkbtn">Logout</button>
+  </form>
+</header>
+<div class="page full">
+<div class="pg-app"><div class="pg-body">
+<aside class="dlist">
+  <a href="perangkat-info.html" class="ditem sel">
+    <span class="dot ok"></span>
+    <span><b>Info Publik</b><br><span class="small muted">0811-0000-0001</span></span></a>
+  <a href="perangkat-igd.html" class="ditem">
+    <span class="dot ok"></span>
+    <span><b>Hotline IGD</b><br><span class="small muted">0811-0000-0002</span></span></a>
+  <a href="perangkat-poli.html" class="ditem">
+    <span class="dot bad"></span>
+    <span><b>CS Poli</b><br><span class="small muted">0811-0000-0003</span></span></a>
+  <details class="tambah">
+    <summary class="ditem add">+ Tambah perangkat</summary>
+    <form data-demo class="tambah-form">
+      <label class="small muted" for="device-id">ID perangkat (huruf kecil, tanpa spasi)</label>
+      <input id="device-id" class="inp" name="device_id" required maxlength="40" pattern="[a-z0-9][a-z0-9_\-]{1,39}" placeholder="mis. igd">
+      <span class="small muted">Label tampilan diatur di <code>DEVICE_LABELS</code> (.env).</span>
+      <button type="submit" class="btn primary sm">Tambah</button>
+    </form>
+  </details>
 </aside>
 <main class="pg-main">
-  <div class="dhead"><div><div class="big">CS Poli</div><div class="small muted">0811-3500-0003 · device_id: poli</div></div><span class="stat bad"><span class="dot bad"></span>Terputus</span><a href="#" class="btn primary push">Hubungkan</a></div>
-  <div class="kpis"><div><span class="small muted">Pesan hari ini</span><b>25</b></div><div><span class="small muted">Pesan terakhir</span><b>10:11</b></div><div><span class="small muted">Terputus</span><b>2× / 7 hari</b></div><span class="wf-marker">2</span></div>
+  <div class="dhead">
+    <div><div class="big">Info Publik</div>
+      <div class="small muted">0811-0000-0001 · device_id: <code>info</code></div></div><span class="stat ok"><span class="dot ok"></span>Terhubung</span>
+  </div>
+  <div id="qr-area"></div>
+  <div class="kpis">
+    <div><span class="small muted">Pesan hari ini</span><b>49</b></div>
+    <div><span class="small muted">Pesan terakhir</span><b>29/12 19:35</b></div>
+    <div><span class="small muted">Terputus</span><b>0× / 7 hari</b></div>
+  </div>
   <div class="sub">Riwayat koneksi</div>
-  <div class="hist"><div class="h"><span class="mono small">10:12</span><span class="dot bad"></span><span>Terputus — logout dari HP</span></div><div class="h"><span class="mono small">20 Okt 07:12</span><span class="dot ok"></span><span>Terhubung oleh Sari</span></div><div class="h"><span class="mono small">19 Okt 22:40</span><span class="dot bad"></span><span>Terputus — HP mati</span></div><div class="h"><span class="mono small">15 Okt 08:00</span><span class="dot ok"></span><span>Terhubung oleh Budi</span></div></div>
-  <div class="danger"><div><b>Putuskan perangkat</b><div class="small muted">Nomor harus dipindai ulang untuk tersambung lagi.</div></div><a href="#" class="btn ghost push">Putuskan…</a><span class="wf-marker">3</span></div>
+  <div class="hist">
+    <div class="h"><span class="mono small">05/12 19:44</span><span class="dot ok"></span>
+      <span>Terhubung oleh Sari Handayani — QR dipindai dari web</span></div>
+  </div>
+  <div class="danger"><div><b>Putuskan perangkat</b><div class="small muted">Bot berhenti menerima & membalas di nomor ini. Nomor harus dipindai ulang untuk tersambung lagi.</div></div>
+    <form data-demo class="push">
+      <input type="hidden" name="d" value="info"><button type="submit" class="btn ghost">Putuskan…</button></form>
+  </div>
 </main>
 </div></div>
-  </div></div>
 </div>
+</main>
 </body>
 </html>

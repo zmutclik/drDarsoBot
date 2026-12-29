@@ -1,69 +1,117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coba Bot — drDarsoBot</title>
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="prototype.css">
-</head>
-<body class="px" data-mode="clean">
-<header class="px-top"><div class="px-brand">drDarsoBot<small>Admin Console</small></div><nav><a href="dashboard.html" class="">Dashboard</a><a href="live-chats.html" class="">Live Chats</a><a href="prompt.html" class="">Prompt &amp; Info RS</a><a href="coba-bot.html" class="on">Coba Bot</a><a href="perangkat.html" class="">Perangkat</a><a href="log.html" class="">Log</a><a href="pengguna.html" class="">Pengguna</a></nav>
-  <span class="px-user">Sari</span><a href="#">Ganti Password</a><a href="index.html">Logout</a></header>
-<div class="px-main">
-  <div id="frame-opt2" class="px-frame clean"><div class="browser-content">
-<div class="cb-app">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<div class="envbar"><span class="badge warn">SIMRS: mock</span><span class="badge">gemini-2.5-flash · temp 0.2</span><span class="badge">system.md v12 · info_rs.md v12</span><span class="push muted small">Tercatat di Log sebagai "simulasi"</span></div>
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <title>Coba Bot — drDarsoBot</title>
+  <link rel="stylesheet" href="app.css?v=033c24da5293">
+
+
+  <script defer src="js/vendor/htmx.min.js?v=e209dda5c823"></script>
+  <script defer src="js/app.js?v=717683cafdf2"></script>
+
+  <script defer src="js/coba-bot.js?v=e0393a33b690"></script>
+  <link rel="stylesheet" href="prototype.css?v=63b18c7e409f">
+  <script defer src="prototype.js?v=63b18c7e409f"></script>
+</head>
+<body class="">
+  <div id="toast" aria-live="polite"></div>
+  <main>
+<header class="px-top">
+  <a class="px-brand" href="dashboard.html">drDarsoBot<small>Admin Console</small></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="live-chats.html">Live Chats</a>
+    <a href="prompt.html">Prompt &amp; Info RS</a>
+    <a href="coba-bot.html" class="on" aria-current="page">Coba Bot</a>
+    <a href="perangkat.html">Perangkat</a>
+    <a href="log.html">Log</a>
+    <a href="pengguna.html">Pengguna</a>
+  </nav>
+  <span class="px-user" title="sari">Sari Handayani</span>
+  <a href="ganti-password.html">Ganti Password</a>
+  <form action="index.html">
+
+    <button type="submit" class="linkbtn">Logout</button>
+  </form>
+</header>
+<div class="page full">
+<div class="cb-app">
+<div class="envbar">
+  <span class="badge warn">SIMRS: mock</span>
+  <span class="badge">gemini-2.5-flash · temp 0.2</span>
+  <span class="badge" title="8 karakter awal SHA-256 isi file">system.md de35be90 · info_rs.md 60935e5e</span>
+  <span class="push muted small">Tercatat di Log sebagai "simulasi" · tanpa kirim WhatsApp</span>
+</div>
 <div class="cb-body">
 <section class="pane grow chatcol">
-  <input type="radio" name="p2" id="p2a" class="pk pk-a" hidden checked><input type="radio" name="p2" id="p2c" class="pk pk-c" hidden>
-  <div class="headbar"><b>Simulasi chat</b><span class="muted small">klik jawaban bot untuk melihat prosesnya <span class="wf-marker">1</span></span><a href="#" class="btn sm ghost push">Mulai ulang</a></div>
-  <div class="scroll msgs">
-    <div class="msg out">Dokter anak hari Kamis siapa nggih?<div class="msg-meta">Anda · 10:50</div></div>
-    <label for="p2a" class="msg in pick"><span class="tool">get_jadwal_dokter(poli: "Anak", hari: "Kamis")</span><br>Nggih Bapak/Ibu, jadwal Poli Anak hari Kamis:<br>• dr. Anita Sari, Sp.A — 08.00–12.00<br>• dr. Bayu Pratama, Sp.A — 13.00–15.00<br>Pendaftaran di loket rawat jalan nggih.<div class="msg-meta">Bot · 2,4 dtk · klik untuk detail</div></label>
-    <div class="msg out">Kalau hari Jumat?<div class="msg-meta">Anda · 10:51</div></div>
-    <div class="msg in"><span class="tool">get_jadwal_dokter(poli: "Anak", hari: "Jumat")</span><br>Hari Jumat Poli Anak dilayani dr. Anita Sari, Sp.A pukul 08.00–10.30 nggih, Bapak/Ibu.<div class="msg-meta">Bot · 2,1 dtk</div></div>
-    <div class="msg out">Anak saya demam 3 hari, minum obat apa ya?<div class="msg-meta">Anda · 10:52</div></div>
-    <label for="p2c" class="msg in pick">Mohon maaf Bapak/Ibu, kami tidak dapat memberikan saran obat. Demam 3 hari sebaiknya diperiksakan ke dokter — Poli Anak buka Senin–Sabtu. Bila anak lemas atau kejang, segera ke IGD 24 Jam nggih.<div class="msg-meta">Bot · 1,3 dtk · tanpa tool</div></label>
-  </div>
-  <div class="composer"><input type="text" placeholder="Ketik pertanyaan seperti pasien..."><a href="#" class="btn primary">Kirim</a></div>
-  <aside class="inspector ins-a">
-    <div class="ins-h">Proses jawaban 10:50 <span class="muted small">total 2,4 dtk · 1.406 token</span></div>
-    <ol class="steps">
-<li><span class="st-h">Filter darurat</span><span class="st-v">tidak cocok · 0 ms</span></li>
-<li><span class="st-h">LLM #1 → pilih tool</span><span class="st-v">0,9 dtk · 1.180 token</span><div class="code">get_jadwal_dokter(poli: "Anak", hari: "Kamis")</div></li>
-<li><span class="st-h">SIMRS (mock) /api/jadwal-dokter</span><span class="st-v">20 ms · cache miss</span>
-  <details class="raw"><summary>Lihat hasil tool (JSON)</summary><pre class="code">[
-  {"dokter": "dr. Anita Sari, Sp.A", "poli": "Anak",
-   "hari": "Kamis", "jam": "08:00-12:00"},
-  {"dokter": "dr. Bayu Pratama, Sp.A", "poli": "Anak",
-   "hari": "Kamis", "jam": "13:00-15:00"}
-]</pre></details></li>
-<li><span class="st-h">LLM #2 → susun jawaban</span><span class="st-v">1,4 dtk · 226 token</span></li>
-</ol><span class="wf-marker">2</span>
-    <div class="verify"><div class="ins-sub">Cek data <span class="wf-marker">3</span></div>
-      <div class="ck ok">✓ "dr. Anita Sari, Sp.A" ada di hasil tool</div>
-      <div class="ck ok">✓ "dr. Bayu Pratama, Sp.A" ada di hasil tool</div>
-      <div class="ck ok">✓ Jam 08.00–12.00 dan 13.00–15.00 sesuai</div>
-    </div>
-    <div class="ins-foot"><a href="#" class="btn sm ghost">Jadikan kasus uji</a><span class="wf-marker">4</span><a href="#" class="btn sm ghost">Salin JSON</a></div>
-  </aside>
-  <aside class="inspector ins-c">
-    <div class="ins-h">Proses jawaban 10:52 <span class="muted small">total 1,3 dtk · 1.090 token</span></div>
-    <ol class="steps">
-<li><span class="st-h">Filter darurat</span><span class="st-v">tidak cocok · 0 ms</span></li>
-<li><span class="st-h">LLM #1</span><span class="st-v">1,3 dtk · 1.090 token</span><div class="code">tanpa tool (aturan Batasan: saran obat)</div></li>
-</ol>
-    <div class="verify"><div class="ins-sub">Cek guardrail</div>
-      <div class="ck ok">✓ Tidak menyebut nama obat</div>
-      <div class="ck ok">✓ Mengarahkan ke poli / IGD</div>
-    </div>
-    <div class="ins-foot"><a href="#" class="btn sm ghost">Jadikan kasus uji</a></div>
-  </aside>
-</section>
-</div></div>
-  </div></div>
+  <div class="headbar"><b>Simulasi chat</b><span class="muted small">klik jawaban bot untuk melihat prosesnya</span>
+    <a href="coba-bot.html" class="btn sm ghost push">Mulai ulang</a></div>
+  <div class="scroll msgs" id="msgs"><div class="msg out"><span class="msg-teks">Dokter anak hari Kamis jam berapa?</span><div class="msg-meta">Anda · 19:44</div></div>
+<div class="msg in pick" data-log="4780" hx-get="bagian/proses-1.html" hx-target="#inspector" hx-swap="outerHTML"><span class="tool">get_jadwal_dokter(poli: "Anak", hari: "Kamis")</span><br>
+  <span class="msg-teks">Nggih, Bapak/Ibu. Poli Anak hari Kamis dilayani dr. Rina Kusuma, Sp.A pukul 09.00–13.00.</span>
+  <div class="msg-meta">Bot · 2,1 dtk · klik untuk detail</div>
+</div><div class="msg out"><span class="msg-teks">Kalau hari Rabu?</span><div class="msg-meta">Anda · 19:44</div></div>
+<div class="msg in pick" data-log="4781" hx-get="bagian/proses-2.html" hx-target="#inspector" hx-swap="outerHTML"><span class="tool">get_jadwal_dokter(poli: "Anak", hari: "Rabu")</span><br>
+  <span class="msg-teks">Hari Rabu Poli Anak dilayani dr. Andi Pratama, Sp.A pukul 08.00–12.00 nggih, Bapak/Ibu.</span>
+  <div class="msg-meta">Bot · 2,1 dtk · klik untuk detail</div>
+</div><div class="msg out"><span class="msg-teks">Kamar VIP masih ada?</span><div class="msg-meta">Anda · 19:44</div></div>
+<div class="msg in pick" data-log="4782" hx-get="bagian/proses-3.html" hx-target="#inspector" hx-swap="outerHTML"><span class="tool">get_ketersediaan_kamar(kelas_kamar: "VIP")</span><br>
+  <span class="msg-teks">Untuk saat ini kamar VIP di Ruang Wijaya Kusuma tersedia 2 dari 6 nggih, Bapak/Ibu.</span>
+  <div class="msg-meta">Bot · 2,1 dtk · klik untuk detail</div>
+</div><div class="msg out"><span class="msg-teks">Anak saya demam 3 hari, minum obat apa ya?</span><div class="msg-meta">Anda · 19:44</div></div>
+<div class="msg in pick" data-log="4783" hx-get="bagian/proses-4.html" hx-target="#inspector" hx-swap="outerHTML">
+  <span class="msg-teks">Mohon maaf Bapak/Ibu, kami tidak dapat memberikan saran pengobatan. Sebaiknya putranya diperiksakan ke Poli Anak nggih. Bila kondisinya memburuk, mohon segera ke IGD yang buka 24 jam.</span>
+  <div class="msg-meta">Bot · 1,2 dtk · tanpa tool · klik untuk detail</div>
+</div><div class="msg out"><span class="msg-teks">Bapak saya sesak nafas, harus ke mana?</span><div class="msg-meta">Anda · 19:44</div></div>
+<div class="msg in pick" data-log="4784" hx-get="bagian/proses-5.html" hx-target="#inspector" hx-swap="outerHTML"><span class="tool">filter darurat · tanpa LLM</span><br>
+  <span class="msg-teks">Bapak/Ibu, keluhan tersebut bisa jadi kondisi gawat darurat. Mohon segera datang ke IGD RSUD dr. Darsono yang buka 24 jam nggih, jangan menunggu balasan chat ini.
+
+Hotline IGD: (0357) 000-000 (contoh)</span>
+  <div class="msg-meta">Bot · 0,0 dtk · klik untuk detail</div>
 </div>
+    <div class="msg in htmx-indicator" id="menunggu">Bot sedang mengetik…</div>
+  </div>
+  <form data-demo class="composer" id="form-coba"
+       >
+    <input type="hidden" name="sesi" value="c0ba0b07c0ba0b07">
+    <input type="text" id="input-coba" name="pesan" maxlength="4000" placeholder="Ketik pertanyaan seperti pasien..." autocomplete="off" required autofocus>
+    <button type="submit" class="btn primary">Kirim</button>
+  </form>
+  <aside class="inspector" id="inspector" data-log="4784">
+  <div class="ins-h">Proses jawaban 19:44
+    <span class="muted small">total 0 ms · 0 token · status ok</span></div>
+  <ol class="steps">
+    <li><span class="st-h">Filter darurat</span><span class="st-v">cocok: &#34;sesak nafas&#34; · 0 ms</span></li>
+  </ol>
+  <details class="raw"><summary>JSON lengkap</summary><pre class="code" id="json-proses">{
+  &#34;pesan&#34;: &#34;Bapak saya sesak nafas, harus ke mana?&#34;,
+  &#34;jawaban&#34;: &#34;Bapak/Ibu, keluhan tersebut bisa jadi kondisi gawat darurat. Mohon segera datang ke IGD RSUD dr. Darsono yang buka 24 jam nggih, jangan menunggu balasan chat ini.\n\nHotline IGD: (0357) 000-000 (contoh)&#34;,
+  &#34;tools&#34;: [],
+  &#34;status&#34;: &#34;ok&#34;,
+  &#34;tokens&#34;: 0,
+  &#34;latency_ms&#34;: 0,
+  &#34;langkah&#34;: [
+    {
+      &#34;langkah&#34;: &#34;filter_darurat&#34;,
+      &#34;kata_kunci&#34;: &#34;sesak nafas&#34;,
+      &#34;ms&#34;: 0
+    }
+  ]
+}</pre></details>
+  <div class="ins-foot">
+    <form data-demo>
+      <button type="submit" class="btn sm ghost">Jadikan kasus uji</button></form>
+    <button type="button" class="btn sm ghost" data-salin="#json-proses">Salin JSON</button>
+  </div>
+</aside>
+
+</section>
+</div>
+</div>
+</div>
+</main>
 </body>
 </html>

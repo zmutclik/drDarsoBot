@@ -1,18 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Masuk — drDarsoBot</title>
-<link rel="stylesheet" href="prototype.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <title>Masuk — drDarsoBot</title>
+  <link rel="stylesheet" href="app.css?v=033c24da5293">
+
+
+  <script defer src="js/vendor/htmx.min.js?v=e209dda5c823"></script>
+  <script defer src="js/app.js?v=717683cafdf2"></script>
+  <link rel="stylesheet" href="prototype.css?v=63b18c7e409f">
+  <script defer src="prototype.js?v=63b18c7e409f"></script>
 </head>
-<body class="px px-login-page" data-mode="clean">
+<body class="px-login-page">
+  <div id="toast" aria-live="polite"></div>
+  <main>
 <form class="px-login" action="dashboard.html">
   <div class="px-brand">drDarsoBot<small>Admin Console · RSUD dr. Darsono Pacitan</small></div>
-  <label>Username<input type="text" value="sari" autocomplete="username"></label>
-  <label>Password<input type="password" value="rahasia123" autocomplete="current-password"></label>
+
+
+  <label>Username<input value="sari" autocomplete="username" required autofocus></label>
+  <label>Password<input type="password" value="contoh123" autocomplete="current-password" required></label>
   <button type="submit">Masuk</button>
-  <p class="px-note">Prototype — klik Masuk untuk membuka Dashboard. Akun terkunci 15 menit setelah 5× salah password.</p>
+  <p class="px-note">Prototype dengan data contoh: klik Masuk untuk membuka Dashboard. Akun terkunci 15 menit setelah 5× salah password.</p>
 </form>
+</main>
 </body>
 </html>

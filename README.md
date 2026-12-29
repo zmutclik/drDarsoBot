@@ -27,8 +27,12 @@ Test suite mengosongkan database yang dipakainya; hanya database bernama `*_test
 
 ## Prototype
 
+Salinan statis tampilan aplikasi dengan data contoh, tayang di <https://zmutclik.github.io/drDarsoBot/>.
+
 ```bash
 wireframe/start.sh     # http://<ip>:8036/prototype/
+# rakit ulang setelah tampilan aplikasi berubah (database *_test dikosongkan)
+TEST_DATABASE_URL="mysql+asyncmy://drdarsobot:drdarsobot@127.0.0.1:33081/drdarsobot_test" uv run python wireframe/prototype/build.py
 ```
 
 ## Struktur

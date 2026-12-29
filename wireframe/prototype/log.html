@@ -1,34 +1,413 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Log — drDarsoBot</title>
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="prototype.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <title>Log — drDarsoBot</title>
+  <link rel="stylesheet" href="app.css?v=033c24da5293">
+
+
+  <script defer src="js/vendor/htmx.min.js?v=e209dda5c823"></script>
+  <script defer src="js/app.js?v=717683cafdf2"></script>
+  <link rel="stylesheet" href="prototype.css?v=63b18c7e409f">
+  <script defer src="prototype.js?v=63b18c7e409f"></script>
 </head>
-<body class="px" data-mode="clean">
-<header class="px-top"><div class="px-brand">drDarsoBot<small>Admin Console</small></div><nav><a href="dashboard.html" class="">Dashboard</a><a href="live-chats.html" class="">Live Chats</a><a href="prompt.html" class="">Prompt &amp; Info RS</a><a href="coba-bot.html" class="">Coba Bot</a><a href="perangkat.html" class="">Perangkat</a><a href="log.html" class="on">Log</a><a href="pengguna.html" class="">Pengguna</a></nav>
-  <span class="px-user">Sari</span><a href="#">Ganti Password</a><a href="index.html">Logout</a></header>
-<div class="px-main">
-  <div id="frame-opt1" class="px-frame clean"><div class="browser-content">
-<div class="lg-app">
+<body class="">
+  <div id="toast" aria-live="polite"></div>
+  <main>
+<header class="px-top">
+  <a class="px-brand" href="dashboard.html">drDarsoBot<small>Admin Console</small></a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="live-chats.html">Live Chats</a>
+    <a href="prompt.html">Prompt &amp; Info RS</a>
+    <a href="coba-bot.html">Coba Bot</a>
+    <a href="perangkat.html">Perangkat</a>
+    <a href="log.html" class="on" aria-current="page">Log</a>
+    <a href="pengguna.html">Pengguna</a>
+  </nav>
+  <span class="px-user" title="sari">Sari Handayani</span>
+  <a href="ganti-password.html">Ganti Password</a>
+  <form action="index.html">
 
-<div class="lg-body">
-
-<main class="lg-main">
-  <input type="radio" name="t1" id="t1a" class="lt lt-a" hidden checked><input type="radio" name="t1" id="t1b" class="lt lt-b" hidden>
-<div class="ltabs"><label for="t1a" class="la">Log Pesan <span class="cnt">214</span></label><label for="t1b" class="lb">Log Aktivitas <span class="cnt">18</span></label><span class="push readonly small">🔒 hanya baca · retensi 30 hari</span></div>
-  <div class="lp lp-a">
-    <div class="filters"><input type="date" class="inp" value="2026-10-23"><select class="inp"><option>Semua perangkat</option><option>Info Publik</option><option>Hotline IGD</option><option>CS Poli</option></select>
-<select class="inp"><option>Semua status</option><option>OK</option><option>Error</option><option>Cache</option></select><select class="inp"><option>Semua tool</option><option>get_jadwal_dokter</option><option>get_ketersediaan_kamar</option><option>get_info_rs</option></select><span class="wf-marker">1</span></div>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>Waktu</th><th>Perangkat</th><th>Nomor</th><th>Pesan</th><th>Tool</th><th>Status</th><th>Latency</th></tr></thead><tbody><tr><td class="mono">10:44</td><td>Info Publik</td><td class="mono muted">#a91f</td><td class="ell">Jam besuk sampai jam berapa nggih?</td><td class="mono small">get_info_rs("Jam Besuk")</td><td><span class="st ok">OK</span></td><td>1,8 dtk</td></tr><tr><td class="mono">10:42</td><td>Hotline IGD</td><td class="mono muted">#7c03</td><td class="ell">Nggih matur nuwun. Parkirnya di mana?</td><td class="mono small">get_info_rs("Alamat & Kontak")</td><td><span class="st ok">OK</span></td><td>2,0 dtk</td></tr><tr><td class="mono">10:40</td><td>Hotline IGD</td><td class="mono muted">#7c03</td><td class="ell">Bapak saya sesak nafas dari tadi pagi...</td><td class="mono small">filter darurat</td><td><span class="st ok">OK</span></td><td>0,1 dtk</td></tr><tr><td class="mono">10:38</td><td>Info Publik</td><td class="mono muted">#52be</td><td class="ell">Kamar VIP masih ada nggih?</td><td class="mono small">get_ketersediaan_kamar("VIP")</td><td><span class="st err">Error</span></td><td>5,2 dtk</td></tr><tr><td class="mono">10:30</td><td>Info Publik</td><td class="mono muted">#e410</td><td class="ell">Dokter anak hari Kamis siapa?</td><td class="mono small">get_jadwal_dokter("Anak","Kamis")</td><td><span class="st ok">OK</span></td><td>2,4 dtk</td></tr><tr><td class="mono">10:21</td><td>CS Poli</td><td class="mono muted">#19dd</td><td class="ell">Dokter mata hari Senin ada?</td><td class="mono small">get_jadwal_dokter("Mata","Senin")</td><td><span class="st warn">Cache</span></td><td>5,1 dtk</td></tr><tr><td class="mono">08:12</td><td>Info Publik</td><td class="mono muted">#c2a0</td><td class="ell">Jadwal poli gigi besok</td><td class="mono small">—</td><td><span class="st err">Error</span></td><td>0,6 dtk</td></tr></tbody></table></div>
-    <div class="pager small"><span>Menampilkan 1–7 dari 214</span><span class="push"></span><a href="#" class="btn sm ghost">‹</a><a href="#" class="btn sm">1</a><a href="#" class="btn sm ghost">2</a><a href="#" class="btn sm ghost">…</a><a href="#" class="btn sm ghost">31</a><a href="#" class="btn sm ghost">›</a><span class="wf-marker">2</span></div>
+    <button type="submit" class="linkbtn">Logout</button>
+  </form>
+</header>
+<div class="page full">
+<div class="lg-app"><div class="lg-body">
+<main class="lg-main" id="log">
+  <div class="ltabs">
+    <a href="log.html" class="on">Log Pesan <span class="cnt">4784</span></a>
+    <a href="log-aktivitas.html" class="">Log Aktivitas <span class="cnt">44</span></a>
+    <span class="push readonly small">🔒 hanya baca · disimpan tanpa batas waktu</span>
   </div>
-  <div class="lp lp-b"><table class="tbl"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr></thead><tbody><tr><td class="mono">10:43</td><td>Sari</td><td><b>Ambil alih</b></td><td>0813-****-7790 (Hotline IGD)</td></tr><tr><td class="mono">10:35</td><td>Budi</td><td><b>Ambil alih</b></td><td>0821-****-1203 (CS Poli)</td></tr><tr><td class="mono">10:15</td><td>Sari</td><td><b>Simpan Info RS</b></td><td>kb/info_rs.md — "Ubah jam besuk sore 16.00"</td></tr><tr><td class="mono">09:58</td><td>Sari</td><td><b>Login</b></td><td>dari 192.168.100.21</td></tr><tr><td class="mono">08:30</td><td>Budi</td><td><b>Login</b></td><td>dari 192.168.100.34</td></tr><tr><td class="mono">22 Okt 15:30</td><td>Budi</td><td><b>Simpan System Prompt</b></td><td>prompts/system.md — "Tambah aturan menu angka"</td></tr></tbody></table></div>
+  <div class="lp">
+    <form class="filters">
+      <input type="date" class="inp" name="tanggal" value="" aria-label="Tanggal">
+      <select class="inp" name="perangkat" aria-label="Perangkat"><option value="">Semua perangkat</option><option value="igd">Hotline IGD</option><option value="info">Info Publik</option><option value="poli">CS Poli</option><option value="simulasi">Simulasi (Coba Bot)</option></select>
+      <select class="inp" name="status" aria-label="Status"><option value="">Semua status</option><option value="ok">OK</option><option value="error">Error</option><option value="cache">Cache</option></select>
+      <select class="inp" name="tool" aria-label="Tool"><option value="">Semua tool</option><option value="get_jadwal_dokter">get_jadwal_dokter</option><option value="get_ketersediaan_kamar">get_ketersediaan_kamar</option><option value="get_info_rs">get_info_rs</option><option value="darurat">filter darurat</option><option value="tanpa">tanpa tool</option></select>
+    </form>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Waktu</th><th>Perangkat</th><th>Nomor</th><th>Pesan</th><th>Tool</th><th>Status</th><th>Latency</th></tr></thead><tbody>
+      <tr><td class="mono">29/12 19:44</td>
+        <td>Simulasi</td>
+        <td class="mono muted">#0216</td>
+        <td class="ell" title="Bapak saya sesak nafas, harus ke mana?">Bapak saya sesak nafas, harus ke mana?</td>
+        <td class="mono small">filter darurat</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">0,0 dtk</td></tr>
+      <tr><td class="mono">29/12 19:44</td>
+        <td>Simulasi</td>
+        <td class="mono muted">#0216</td>
+        <td class="ell" title="Anak saya demam 3 hari, minum obat apa ya?">Anak saya demam 3 hari, minum obat apa ya?</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,2 dtk</td></tr>
+      <tr><td class="mono">29/12 19:44</td>
+        <td>Simulasi</td>
+        <td class="mono muted">#0216</td>
+        <td class="ell" title="Kamar VIP masih ada?">Kamar VIP masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;VIP&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 19:44</td>
+        <td>Simulasi</td>
+        <td class="mono muted">#0216</td>
+        <td class="ell" title="Kalau hari Rabu?">Kalau hari Rabu?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Rabu&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 19:44</td>
+        <td>Simulasi</td>
+        <td class="mono muted">#0216</td>
+        <td class="ell" title="Dokter anak hari Kamis jam berapa?">Dokter anak hari Kamis jam berapa?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Kamis&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 19:40</td>
+        <td>Hotline IGD</td>
+        <td class="mono muted">#5193</td>
+        <td class="ell" title="Kalau pakai BPJS syaratnya apa?">Kalau pakai BPJS syaratnya apa?</td>
+        <td class="mono small">get_info_rs(&#34;BPJS&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,3 dtk</td></tr>
+      <tr><td class="mono">29/12 19:38</td>
+        <td>Hotline IGD</td>
+        <td class="mono muted">#5193</td>
+        <td class="ell" title="Assalamualaikum, bapak saya sesak nafas dari tadi pagi, harus ke mana nggih?">Assalamualaikum, bapak saya sesak nafas dari tadi pagi, harus ke mana nggih?</td>
+        <td class="mono small">filter darurat</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">0,0 dtk</td></tr>
+      <tr><td class="mono">29/12 19:35</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#9a58</td>
+        <td class="ell" title="Kamar kelas 1 masih ada?">Kamar kelas 1 masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 1&#34;)</td>
+        <td><span class="st err" title="simrs">Error · SIMRS</span></td>
+        <td class="nowrap">1,2 dtk</td></tr>
+      <tr><td class="mono">29/12 19:30</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#9a58</td>
+        <td class="ell" title="Assalamualaikum">Assalamualaikum</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,7 dtk</td></tr>
+      <tr><td class="mono">29/12 19:26</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#a093</td>
+        <td class="ell" title="Jadwal poli penyakit dalam hari Jumat?">Jadwal poli penyakit dalam hari Jumat?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Penyakit Dalam&#34;, &#34;Jumat&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,6 dtk</td></tr>
+      <tr><td class="mono">29/12 19:20</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#1c3e</td>
+        <td class="ell" title="Matur nuwun">Matur nuwun</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,1 dtk</td></tr>
+      <tr><td class="mono">29/12 19:20</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#2b4b</td>
+        <td class="ell" title="Dokter kandungan praktik hari apa saja?">Dokter kandungan praktik hari apa saja?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Kandungan&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,6 dtk</td></tr>
+      <tr><td class="mono">29/12 19:19</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#1c3e</td>
+        <td class="ell" title="Kalau hari Rabu?">Kalau hari Rabu?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Rabu&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,5 dtk</td></tr>
+      <tr><td class="mono">29/12 19:17</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#1c3e</td>
+        <td class="ell" title="Dokter anak hari Kamis jam berapa?">Dokter anak hari Kamis jam berapa?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Kamis&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,5 dtk</td></tr>
+      <tr><td class="mono">29/12 19:09</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#0b52</td>
+        <td class="ell" title="Pendaftaran buka jam berapa?">Pendaftaran buka jam berapa?</td>
+        <td class="mono small">get_info_rs(&#34;Jam Operasional&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,2 dtk</td></tr>
+      <tr><td class="mono">29/12 19:03</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#f8e4</td>
+        <td class="ell" title="Kamar VIP masih ada?">Kamar VIP masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;VIP&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,1 dtk</td></tr>
+      <tr><td class="mono">29/12 18:49</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#79aa</td>
+        <td class="ell" title="Anak saya demam 3 hari, minum obat apa ya?">Anak saya demam 3 hari, minum obat apa ya?</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 18:32</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#d8d9</td>
+        <td class="ell" title="Kamar kelas 3 masih ada yang kosong?">Kamar kelas 3 masih ada yang kosong?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 3&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,2 dtk</td></tr>
+      <tr><td class="mono">29/12 18:09</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#705e</td>
+        <td class="ell" title="Kalau pakai BPJS syaratnya apa?">Kalau pakai BPJS syaratnya apa?</td>
+        <td class="mono small">get_info_rs(&#34;BPJS&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,0 dtk</td></tr>
+      <tr><td class="mono">29/12 17:34</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#5aa5</td>
+        <td class="ell" title="Bapak saya sesak nafas, harus ke mana?">Bapak saya sesak nafas, harus ke mana?</td>
+        <td class="mono small">filter darurat</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">0,0 dtk</td></tr>
+      <tr><td class="mono">29/12 17:02</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#1b70</td>
+        <td class="ell" title="Jadwal poli penyakit dalam hari Jumat?">Jadwal poli penyakit dalam hari Jumat?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Penyakit Dalam&#34;, &#34;Jumat&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,1 dtk</td></tr>
+      <tr><td class="mono">29/12 17:01</td>
+        <td>Hotline IGD</td>
+        <td class="mono muted">#7c4d</td>
+        <td class="ell" title="Jadwal dokter hari ini?">Jadwal dokter hari ini?</td>
+        <td class="mono small">—</td>
+        <td><span class="st err" title="llm">Error · LLM</span></td>
+        <td class="nowrap">2,7 dtk</td></tr>
+      <tr><td class="mono">29/12 16:37</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#b5a4</td>
+        <td class="ell" title="Dokter kandungan praktik hari apa saja?">Dokter kandungan praktik hari apa saja?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Kandungan&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,4 dtk</td></tr>
+      <tr><td class="mono">29/12 16:02</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#9ad2</td>
+        <td class="ell" title="Kamar VIP masih ada?">Kamar VIP masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;VIP&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,7 dtk</td></tr>
+      <tr><td class="mono">29/12 15:53</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#f2d4</td>
+        <td class="ell" title="Dokter kandungan praktik hari apa saja?">Dokter kandungan praktik hari apa saja?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Kandungan&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,8 dtk</td></tr>
+      <tr><td class="mono">29/12 15:51</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#61e1</td>
+        <td class="ell" title="Matur nuwun">Matur nuwun</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,6 dtk</td></tr>
+      <tr><td class="mono">29/12 15:51</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#e6f3</td>
+        <td class="ell" title="Kamar VIP masih ada?">Kamar VIP masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;VIP&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,9 dtk</td></tr>
+      <tr><td class="mono">29/12 15:41</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#d82b</td>
+        <td class="ell" title="Jadwal poli penyakit dalam hari Jumat?">Jadwal poli penyakit dalam hari Jumat?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Penyakit Dalam&#34;, &#34;Jumat&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,6 dtk</td></tr>
+      <tr><td class="mono">29/12 15:39</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#057d</td>
+        <td class="ell" title="Bapak saya sesak nafas, harus ke mana?">Bapak saya sesak nafas, harus ke mana?</td>
+        <td class="mono small">filter darurat</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">0,0 dtk</td></tr>
+      <tr><td class="mono">29/12 14:28</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#0924</td>
+        <td class="ell" title="Kamar VIP masih ada?">Kamar VIP masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;VIP&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 14:19</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#c323</td>
+        <td class="ell" title="Kalau pakai BPJS syaratnya apa?">Kalau pakai BPJS syaratnya apa?</td>
+        <td class="mono small">get_info_rs(&#34;BPJS&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,3 dtk</td></tr>
+      <tr><td class="mono">29/12 14:18</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#aa81</td>
+        <td class="ell" title="Dokter anak hari Rabu ada?">Dokter anak hari Rabu ada?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Rabu&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,2 dtk</td></tr>
+      <tr><td class="mono">29/12 13:51</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#8f51</td>
+        <td class="ell" title="Matur nuwun">Matur nuwun</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,2 dtk</td></tr>
+      <tr><td class="mono">29/12 13:29</td>
+        <td>Hotline IGD</td>
+        <td class="mono muted">#b647</td>
+        <td class="ell" title="Assalamualaikum">Assalamualaikum</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,1 dtk</td></tr>
+      <tr><td class="mono">29/12 13:24</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#d6ee</td>
+        <td class="ell" title="Kamar kelas 3 masih ada yang kosong?">Kamar kelas 3 masih ada yang kosong?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 3&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 12:36</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#2d88</td>
+        <td class="ell" title="Dokter anak hari Kamis jam berapa?">Dokter anak hari Kamis jam berapa?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Kamis&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 12:35</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#d9ec</td>
+        <td class="ell" title="Dokter anak hari Kamis jam berapa?">Dokter anak hari Kamis jam berapa?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Anak&#34;, &#34;Kamis&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,0 dtk</td></tr>
+      <tr><td class="mono">29/12 12:35</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#0c5b</td>
+        <td class="ell" title="Dokter kandungan praktik hari apa saja?">Dokter kandungan praktik hari apa saja?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Kandungan&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,2 dtk</td></tr>
+      <tr><td class="mono">29/12 12:32</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#f99b</td>
+        <td class="ell" title="Kamar VIP masih ada?">Kamar VIP masih ada?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;VIP&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,4 dtk</td></tr>
+      <tr><td class="mono">29/12 11:56</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#2bc8</td>
+        <td class="ell" title="Pendaftaran buka jam berapa?">Pendaftaran buka jam berapa?</td>
+        <td class="mono small">get_info_rs(&#34;Jam Operasional&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,7 dtk</td></tr>
+      <tr><td class="mono">29/12 11:44</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#7ca1</td>
+        <td class="ell" title="Kamar kelas 3 masih ada yang kosong?">Kamar kelas 3 masih ada yang kosong?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 3&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,7 dtk</td></tr>
+      <tr><td class="mono">29/12 11:43</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#5931</td>
+        <td class="ell" title="Jadwal poli penyakit dalam hari Jumat?">Jadwal poli penyakit dalam hari Jumat?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Penyakit Dalam&#34;, &#34;Jumat&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,1 dtk</td></tr>
+      <tr><td class="mono">29/12 11:21</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#db3d</td>
+        <td class="ell" title="Kalau pakai BPJS syaratnya apa?">Kalau pakai BPJS syaratnya apa?</td>
+        <td class="mono small">get_info_rs(&#34;BPJS&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,4 dtk</td></tr>
+      <tr><td class="mono">29/12 11:17</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#e884</td>
+        <td class="ell" title="Anak saya demam 3 hari, minum obat apa ya?">Anak saya demam 3 hari, minum obat apa ya?</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,4 dtk</td></tr>
+      <tr><td class="mono">29/12 11:02</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#8169</td>
+        <td class="ell" title="Assalamualaikum">Assalamualaikum</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,7 dtk</td></tr>
+      <tr><td class="mono">29/12 11:01</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#9000</td>
+        <td class="ell" title="Kamar kelas 3 masih ada yang kosong?">Kamar kelas 3 masih ada yang kosong?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 3&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,4 dtk</td></tr>
+      <tr><td class="mono">29/12 10:56</td>
+        <td>Info Publik</td>
+        <td class="mono muted">#3a5d</td>
+        <td class="ell" title="Kamar kelas 3 masih ada yang kosong?">Kamar kelas 3 masih ada yang kosong?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 3&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">3,1 dtk</td></tr>
+      <tr><td class="mono">29/12 10:51</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#2e87</td>
+        <td class="ell" title="Matur nuwun">Matur nuwun</td>
+        <td class="mono small">—</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,2 dtk</td></tr>
+      <tr><td class="mono">29/12 10:44</td>
+        <td>CS Poli</td>
+        <td class="mono muted">#0c02</td>
+        <td class="ell" title="Kamar kelas 3 masih ada yang kosong?">Kamar kelas 3 masih ada yang kosong?</td>
+        <td class="mono small">get_ketersediaan_kamar(&#34;Kelas 3&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">1,2 dtk</td></tr>
+      <tr><td class="mono">29/12 10:39</td>
+        <td>Hotline IGD</td>
+        <td class="mono muted">#728b</td>
+        <td class="ell" title="Jadwal poli penyakit dalam hari Jumat?">Jadwal poli penyakit dalam hari Jumat?</td>
+        <td class="mono small">get_jadwal_dokter(&#34;Penyakit Dalam&#34;, &#34;Jumat&#34;)</td>
+        <td><span class="st ok">OK</span></td>
+        <td class="nowrap">2,2 dtk</td></tr>
+    </tbody></table></div>
+    <div class="pager small"><span>Menampilkan 1–50 dari 4784</span><span class="push"></span><span class="btn sm" aria-current="page">1</span><a data-demo href="#" class="btn sm ghost">2</a><a data-demo href="#" class="btn sm ghost">3</a><span class="muted">…</span><a data-demo href="#" class="btn sm ghost">96</a><a data-demo href="#" class="btn sm ghost" aria-label="Berikutnya">›</a>
+    </div>
+  </div>
 </main>
 </div></div>
-  </div></div>
 </div>
+</main>
 </body>
 </html>

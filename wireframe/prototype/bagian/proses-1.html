@@ -1,0 +1,100 @@
+<aside class="inspector" id="inspector" data-log="4780">
+  <div class="ins-h">Proses jawaban 19:44
+    <span class="muted small">total 2,1 dtk · 1.406 token · status ok</span></div>
+  <ol class="steps">
+    <li><span class="st-h">Filter darurat</span><span class="st-v">tidak cocok · 0 ms</span></li>
+    <li><span class="st-h">LLM #1 → pilih tool</span>
+      <span class="st-v">902 ms · 1180 token</span><div class="code">get_jadwal_dokter({&#34;poli&#34;: &#34;Anak&#34;, &#34;hari&#34;: &#34;Kamis&#34;})</div></li>
+    <li><span class="st-h">SIMRS (mock) /api/jadwal-dokter</span>
+      <span class="st-v">0 ms · cache miss</span>
+      <details class="raw"><summary>Lihat hasil tool (JSON)</summary><pre class="code">{
+  "jadwal": [
+    {
+      "dokter": "dr. Rina Kusuma, Sp.A",
+      "hari": "Kamis",
+      "jam": "09:00-13:00",
+      "poli": "Anak"
+    }
+  ]
+}</pre></details></li>
+    <li><span class="st-h">LLM #2 → susun jawaban</span>
+      <span class="st-v">1,2 dtk · 226 token</span></li>
+  </ol>
+  <div class="verify"><div class="ins-sub">Cek data</div><div class="ck ok">✓ &#34;dr. Rina Kusuma&#34; ada di hasil tool</div><div class="ck ok">✓ Jam praktik sesuai hasil tool</div>
+  </div>
+  <details class="raw"><summary>JSON lengkap</summary><pre class="code" id="json-proses">{
+  &#34;pesan&#34;: &#34;Dokter anak hari Kamis jam berapa?&#34;,
+  &#34;jawaban&#34;: &#34;Nggih, Bapak/Ibu. Poli Anak hari Kamis dilayani dr. Rina Kusuma, Sp.A pukul 09.00–13.00.&#34;,
+  &#34;tools&#34;: [
+    {
+      &#34;nama&#34;: &#34;get_jadwal_dokter&#34;,
+      &#34;argumen&#34;: {
+        &#34;poli&#34;: &#34;Anak&#34;,
+        &#34;hari&#34;: &#34;Kamis&#34;
+      }
+    }
+  ],
+  &#34;status&#34;: &#34;ok&#34;,
+  &#34;tokens&#34;: 1406,
+  &#34;latency_ms&#34;: 2104,
+  &#34;langkah&#34;: [
+    {
+      &#34;langkah&#34;: &#34;filter_darurat&#34;,
+      &#34;kata_kunci&#34;: null,
+      &#34;ms&#34;: 0
+    },
+    {
+      &#34;langkah&#34;: &#34;llm&#34;,
+      &#34;ke&#34;: 1,
+      &#34;ms&#34;: 902,
+      &#34;tokens&#34;: 1180,
+      &#34;tool_calls&#34;: [
+        {
+          &#34;nama&#34;: &#34;get_jadwal_dokter&#34;,
+          &#34;argumen&#34;: &#34;{\&#34;poli\&#34;: \&#34;Anak\&#34;, \&#34;hari\&#34;: \&#34;Kamis\&#34;}&#34;
+        }
+      ]
+    },
+    {
+      &#34;langkah&#34;: &#34;tool&#34;,
+      &#34;nama&#34;: &#34;get_jadwal_dokter&#34;,
+      &#34;argumen&#34;: {
+        &#34;poli&#34;: &#34;Anak&#34;,
+        &#34;hari&#34;: &#34;Kamis&#34;
+      },
+      &#34;hasil&#34;: {
+        &#34;jadwal&#34;: [
+          {
+            &#34;dokter&#34;: &#34;dr. Rina Kusuma, Sp.A&#34;,
+            &#34;poli&#34;: &#34;Anak&#34;,
+            &#34;hari&#34;: &#34;Kamis&#34;,
+            &#34;jam&#34;: &#34;09:00-13:00&#34;
+          }
+        ]
+      },
+      &#34;endpoint&#34;: &#34;/api/jadwal-dokter&#34;,
+      &#34;sumber&#34;: &#34;mock&#34;,
+      &#34;cache&#34;: &#34;miss&#34;,
+      &#34;ms&#34;: 0,
+      &#34;error&#34;: null
+    },
+    {
+      &#34;langkah&#34;: &#34;llm&#34;,
+      &#34;ke&#34;: 2,
+      &#34;ms&#34;: 1202,
+      &#34;tokens&#34;: 226,
+      &#34;tool_calls&#34;: []
+    }
+  ],
+  &#34;model&#34;: &#34;gemini-2.5-flash&#34;,
+  &#34;temperature&#34;: 0.2,
+  &#34;simrs_mode&#34;: &#34;mock&#34;,
+  &#34;versi_prompt&#34;: &#34;de35be90&#34;,
+  &#34;versi_kb&#34;: &#34;60935e5e&#34;
+}</pre></details>
+  <div class="ins-foot">
+    <form data-demo>
+      <button type="submit" class="btn sm ghost">Jadikan kasus uji</button></form>
+    <button type="button" class="btn sm ghost" data-salin="#json-proses">Salin JSON</button>
+  </div>
+</aside>

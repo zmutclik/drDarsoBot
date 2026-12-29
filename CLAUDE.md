@@ -1,6 +1,8 @@
 # drDarsoBot — catatan untuk Claude
 
-- Rancangan produk: `drDarsoBot_context.md` (sumber kebenaran fitur). UI acuan: `wireframe/prototype/*.html`.
+- Rancangan produk: `drDarsoBot_context.md` (sumber kebenaran fitur). `wireframe/prototype/` = salinan statis
+  aplikasi (GitHub Pages), dihasilkan `wireframe/prototype/build.py` dari template `app/`: jangan disunting tangan,
+  rakit ulang setelah tampilan berubah (perintah di README).
 - Arsitektur kode mengikuti skill `fullstack-architecture` (FastAPI + HTMX + Alpine CSP + MariaDB). Muat skill itu
   sebelum menambah domain, endpoint, migrasi, atau template.
 - Bahasa: UI, komentar, dan dokumen dalam Bahasa Indonesia.

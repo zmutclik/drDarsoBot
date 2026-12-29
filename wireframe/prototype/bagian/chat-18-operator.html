@@ -1,0 +1,32 @@
+<section class="pane pane-chat" id="chat-pane" data-kunci="poli|6281200000018"
+        >
+  <div class="pane-head"><b>0812-0000-0018</b><span class="badge dev">CS Poli</span>
+  </div>
+
+  <div class="state-bar op">Anda mengambil alih · lepas otomatis dalam <b class="hitung-mundur" data-sisa="1800">30:00</b>
+    <span class="push"></span><form hx-get="bagian/chat-18-bot.html" hx-target="#chat-pane" hx-swap="outerHTML">
+  <input type="hidden" name="d" value="poli"><input type="hidden" name="n" value="6281200000018">
+  <button type="submit" class="btn sm ">Kembalikan ke bot</button>
+</form></div>
+
+  <div class="scroll msgs">
+    <div class="msg in">
+      <span class="msg-teks">Anak saya demam 3 hari, minum obat apa ya?</span>
+      <div class="msg-meta">Pasien · 29/12 18:49</div>
+    </div>
+    <div class="msg out">
+      <span class="msg-teks">Mohon maaf Bapak/Ibu, kami tidak dapat memberikan saran pengobatan. Sebaiknya putranya diperiksakan ke Poli Anak nggih. Bila kondisinya memburuk, mohon segera ke IGD yang buka 24 jam.</span>
+      <div class="msg-meta">Bot · 29/12 18:49</div>
+    </div>
+    <div class="sysline">sari mengambil alih · 19:44</div>
+  </div>
+
+  <div class="quick"><span class="quick-label">Template:</span><button type="button" class="chip" data-template="Selamat datang di layanan informasi RSUD dr. Darsono. Saya petugas, ada yang bisa kami bantu, Bapak/Ibu?">Salam pembuka</button><button type="button" class="chip" data-template="Untuk kondisi darurat mohon segera datang ke IGD RSUD dr. Darsono yang buka 24 jam nggih.">Arahkan ke IGD</button><button type="button" class="chip" data-template="Untuk pendaftaran rawat inap silakan menghubungi bagian admisi di gedung utama nggih, Bapak/Ibu.">Arahkan ke admisi</button><button type="button" class="chip" data-template="Matur nuwun sampun menghubungi RSUD dr. Darsono. Semoga lekas sehat nggih.">Penutup</button>
+  </div>
+  <form data-demo class="composer" id="form-balas">
+    <input type="hidden" name="d" value="poli"><input type="hidden" name="n" value="6281200000018">
+    <input type="text" id="input-balas" name="teks" maxlength="4000" placeholder="Tulis balasan sebagai operator..." autocomplete="off" required hx-preserve>
+    <button type="submit" class="btn primary">Kirim <span class="kbd">Enter</span></button>
+  </form>
+
+</section>

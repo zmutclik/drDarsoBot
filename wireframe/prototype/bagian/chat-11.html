@@ -1,0 +1,42 @@
+<section class="pane pane-chat" id="chat-pane" data-kunci="igd|6281200000011"
+        >
+  <div class="pane-head"><b>0812-0000-0011</b><span class="badge dev">Hotline IGD</span><span class="badge urgent">Darurat</span>
+    <span class="muted small push">Kata kunci: &#34;sesak nafas&#34; · 19:38</span>
+  </div>
+
+  <div class="state-bar">Bot sedang menangani<span class="push"></span><form hx-get="bagian/chat-11-dicek.html" hx-target="#chat-pane" hx-swap="outerHTML">
+  <input type="hidden" name="d" value="igd"><input type="hidden" name="n" value="6281200000011">
+  <button type="submit" class="btn sm ghost">Tandai sudah dicek</button>
+</form><form hx-get="bagian/chat-11-operator.html" hx-target="#chat-pane" hx-swap="outerHTML">
+  <input type="hidden" name="d" value="igd"><input type="hidden" name="n" value="6281200000011">
+  <button type="submit" class="btn sm primary">Ambil alih</button>
+</form></div>
+
+  <div class="scroll msgs">
+    <div class="msg in">
+      <span class="msg-teks">Assalamualaikum, bapak saya sesak nafas dari tadi pagi, harus ke mana nggih?</span>
+      <div class="msg-meta">Pasien · 29/12 19:38</div>
+    </div>
+    <div class="msg out"><span class="tool">filter darurat · tanpa LLM</span><br>
+      <span class="msg-teks">Bapak/Ibu, keluhan tersebut bisa jadi kondisi gawat darurat. Mohon segera datang ke IGD RSUD dr. Darsono yang buka 24 jam nggih, jangan menunggu balasan chat ini.
+
+Hotline IGD: (0357) 000-000 (contoh)</span>
+      <div class="msg-meta">Bot · 29/12 19:38</div>
+    </div>
+    <div class="msg in">
+      <span class="msg-teks">Kalau pakai BPJS syaratnya apa?</span>
+      <div class="msg-meta">Pasien · 29/12 19:40</div>
+    </div>
+    <div class="msg out"><span class="tool">get_info_rs(topik: &#34;BPJS&#34;)</span><br>
+      <span class="msg-teks">Pasien BPJS mohon membawa kartu JKN/KTP dan surat rujukan dari faskes tingkat pertama nggih, kecuali kondisi gawat darurat.</span>
+      <div class="msg-meta">Bot · 29/12 19:40</div>
+    </div>
+    <div class="msg in">
+      <span class="msg-teks">Parkirnya di sebelah mana nggih?</span>
+      <div class="msg-meta">Pasien · 29/12 19:42</div>
+    </div>
+  </div>
+
+  <div class="composer"><span class="locked">Bot sedang menangani. Ambil alih untuk membalas.</span></div>
+
+</section>

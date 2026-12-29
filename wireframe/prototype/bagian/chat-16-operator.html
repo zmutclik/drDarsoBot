@@ -1,0 +1,48 @@
+<section class="pane pane-chat" id="chat-pane" data-kunci="info|6281200000016"
+        >
+  <div class="pane-head"><b>0812-0000-0016</b><span class="badge dev">Info Publik</span>
+  </div>
+
+  <div class="state-bar op">Anda mengambil alih · lepas otomatis dalam <b class="hitung-mundur" data-sisa="1800">30:00</b>
+    <span class="push"></span><form hx-get="bagian/chat-16-bot.html" hx-target="#chat-pane" hx-swap="outerHTML">
+  <input type="hidden" name="d" value="info"><input type="hidden" name="n" value="6281200000016">
+  <button type="submit" class="btn sm ">Kembalikan ke bot</button>
+</form></div>
+
+  <div class="scroll msgs">
+    <div class="msg in">
+      <span class="msg-teks">Dokter anak hari Kamis jam berapa?</span>
+      <div class="msg-meta">Pasien · 29/12 19:17</div>
+    </div>
+    <div class="msg out"><span class="tool">get_jadwal_dokter(poli: &#34;Anak&#34;, hari: &#34;Kamis&#34;)</span><br>
+      <span class="msg-teks">Nggih, Bapak/Ibu. Poli Anak hari Kamis dilayani dr. Rina Kusuma, Sp.A pukul 09.00–13.00.</span>
+      <div class="msg-meta">Bot · 29/12 19:17</div>
+    </div>
+    <div class="msg in">
+      <span class="msg-teks">Kalau hari Rabu?</span>
+      <div class="msg-meta">Pasien · 29/12 19:19</div>
+    </div>
+    <div class="msg out"><span class="tool">get_jadwal_dokter(poli: &#34;Anak&#34;, hari: &#34;Rabu&#34;)</span><br>
+      <span class="msg-teks">Hari Rabu Poli Anak dilayani dr. Andi Pratama, Sp.A pukul 08.00–12.00 nggih, Bapak/Ibu.</span>
+      <div class="msg-meta">Bot · 29/12 19:19</div>
+    </div>
+    <div class="msg in">
+      <span class="msg-teks">Matur nuwun</span>
+      <div class="msg-meta">Pasien · 29/12 19:20</div>
+    </div>
+    <div class="msg out">
+      <span class="msg-teks">Sami-sami, Bapak/Ibu. Semoga lekas sehat nggih.</span>
+      <div class="msg-meta">Bot · 29/12 19:20</div>
+    </div>
+    <div class="sysline">sari mengambil alih · 19:44</div>
+  </div>
+
+  <div class="quick"><span class="quick-label">Template:</span><button type="button" class="chip" data-template="Selamat datang di layanan informasi RSUD dr. Darsono. Saya petugas, ada yang bisa kami bantu, Bapak/Ibu?">Salam pembuka</button><button type="button" class="chip" data-template="Untuk kondisi darurat mohon segera datang ke IGD RSUD dr. Darsono yang buka 24 jam nggih.">Arahkan ke IGD</button><button type="button" class="chip" data-template="Untuk pendaftaran rawat inap silakan menghubungi bagian admisi di gedung utama nggih, Bapak/Ibu.">Arahkan ke admisi</button><button type="button" class="chip" data-template="Matur nuwun sampun menghubungi RSUD dr. Darsono. Semoga lekas sehat nggih.">Penutup</button>
+  </div>
+  <form data-demo class="composer" id="form-balas">
+    <input type="hidden" name="d" value="info"><input type="hidden" name="n" value="6281200000016">
+    <input type="text" id="input-balas" name="teks" maxlength="4000" placeholder="Tulis balasan sebagai operator..." autocomplete="off" required hx-preserve>
+    <button type="submit" class="btn primary">Kirim <span class="kbd">Enter</span></button>
+  </form>
+
+</section>

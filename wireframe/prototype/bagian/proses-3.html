@@ -1,0 +1,98 @@
+<aside class="inspector" id="inspector" data-log="4782">
+  <div class="ins-h">Proses jawaban 19:44
+    <span class="muted small">total 2,1 dtk · 1.406 token · status ok</span></div>
+  <ol class="steps">
+    <li><span class="st-h">Filter darurat</span><span class="st-v">tidak cocok · 0 ms</span></li>
+    <li><span class="st-h">LLM #1 → pilih tool</span>
+      <span class="st-v">902 ms · 1180 token</span><div class="code">get_ketersediaan_kamar({&#34;kelas_kamar&#34;: &#34;VIP&#34;})</div></li>
+    <li><span class="st-h">SIMRS (mock) /api/kamar/ketersediaan</span>
+      <span class="st-v">0 ms · cache miss</span>
+      <details class="raw"><summary>Lihat hasil tool (JSON)</summary><pre class="code">{
+  "kamar": [
+    {
+      "kelas": "VIP",
+      "ruang": "Ruang Wijaya Kusuma",
+      "tersedia": 2,
+      "total": 6
+    }
+  ]
+}</pre></details></li>
+    <li><span class="st-h">LLM #2 → susun jawaban</span>
+      <span class="st-v">1,2 dtk · 226 token</span></li>
+  </ol>
+  <div class="verify"><div class="ins-sub">Cek data</div><div class="ck ok">✓ Jumlah tersedia Ruang Wijaya Kusuma (2) disebut</div>
+  </div>
+  <details class="raw"><summary>JSON lengkap</summary><pre class="code" id="json-proses">{
+  &#34;pesan&#34;: &#34;Kamar VIP masih ada?&#34;,
+  &#34;jawaban&#34;: &#34;Untuk saat ini kamar VIP di Ruang Wijaya Kusuma tersedia 2 dari 6 nggih, Bapak/Ibu.&#34;,
+  &#34;tools&#34;: [
+    {
+      &#34;nama&#34;: &#34;get_ketersediaan_kamar&#34;,
+      &#34;argumen&#34;: {
+        &#34;kelas_kamar&#34;: &#34;VIP&#34;
+      }
+    }
+  ],
+  &#34;status&#34;: &#34;ok&#34;,
+  &#34;tokens&#34;: 1406,
+  &#34;latency_ms&#34;: 2104,
+  &#34;langkah&#34;: [
+    {
+      &#34;langkah&#34;: &#34;filter_darurat&#34;,
+      &#34;kata_kunci&#34;: null,
+      &#34;ms&#34;: 0
+    },
+    {
+      &#34;langkah&#34;: &#34;llm&#34;,
+      &#34;ke&#34;: 1,
+      &#34;ms&#34;: 902,
+      &#34;tokens&#34;: 1180,
+      &#34;tool_calls&#34;: [
+        {
+          &#34;nama&#34;: &#34;get_ketersediaan_kamar&#34;,
+          &#34;argumen&#34;: &#34;{\&#34;kelas_kamar\&#34;: \&#34;VIP\&#34;}&#34;
+        }
+      ]
+    },
+    {
+      &#34;langkah&#34;: &#34;tool&#34;,
+      &#34;nama&#34;: &#34;get_ketersediaan_kamar&#34;,
+      &#34;argumen&#34;: {
+        &#34;kelas_kamar&#34;: &#34;VIP&#34;
+      },
+      &#34;hasil&#34;: {
+        &#34;kamar&#34;: [
+          {
+            &#34;kelas&#34;: &#34;VIP&#34;,
+            &#34;ruang&#34;: &#34;Ruang Wijaya Kusuma&#34;,
+            &#34;tersedia&#34;: 2,
+            &#34;total&#34;: 6
+          }
+        ]
+      },
+      &#34;endpoint&#34;: &#34;/api/kamar/ketersediaan&#34;,
+      &#34;sumber&#34;: &#34;mock&#34;,
+      &#34;cache&#34;: &#34;miss&#34;,
+      &#34;ms&#34;: 0,
+      &#34;error&#34;: null
+    },
+    {
+      &#34;langkah&#34;: &#34;llm&#34;,
+      &#34;ke&#34;: 2,
+      &#34;ms&#34;: 1202,
+      &#34;tokens&#34;: 226,
+      &#34;tool_calls&#34;: []
+    }
+  ],
+  &#34;model&#34;: &#34;gemini-2.5-flash&#34;,
+  &#34;temperature&#34;: 0.2,
+  &#34;simrs_mode&#34;: &#34;mock&#34;,
+  &#34;versi_prompt&#34;: &#34;de35be90&#34;,
+  &#34;versi_kb&#34;: &#34;60935e5e&#34;
+}</pre></details>
+  <div class="ins-foot">
+    <form data-demo>
+      <button type="submit" class="btn sm ghost">Jadikan kasus uji</button></form>
+    <button type="button" class="btn sm ghost" data-salin="#json-proses">Salin JSON</button>
+  </div>
+</aside>
